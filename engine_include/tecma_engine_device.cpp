@@ -388,6 +388,8 @@ namespace tecma_engine  {
                 if(strcmp(extension.extensionName, _device_extensions[i]) == 0)
                     supported_extensions++;
 
+            std::cout << supported_extensions << extension.extensionName << std::endl;
+
         }
 
         if(supported_extensions == _device_extensions.size())
