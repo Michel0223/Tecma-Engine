@@ -1,0 +1,22 @@
+{
+  "configurations": [
+    {
+      "name": "linux-gcc-x64",
+      "includePath": [
+        "${workspaceFolder}/outside_include",
+        "${workspaceFolder}/engine_include",
+        "/usr/include/glm"
+      ],
+      "compilerPath": "/usr/bin/gcc",
+      "cStandard": "${default}",
+      "cppStandard": "${default}",
+      "intelliSenseMode": "linux-gcc-x64",
+      "compilerArgs": [
+        "-I${workspaceFolder}/outside_include",
+        "-I${workspaceFolder}/engine_include",
+        "-I/usr/include/glm"
+      ]
+    }
+  ],
+  "version": 4
+}
