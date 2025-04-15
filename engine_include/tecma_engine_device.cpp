@@ -60,7 +60,7 @@ namespace tecma_engine  {
     std::vector<uint32_t> tecma_engine_device::get_queue_family_indices() { return { _graphics_index, _compute_index, _raytracing_index }; }
 
     bool tecma_engine_device::window_gone()  {
-        update_capabilities();
+        update_capabilities(); 
 
         if(_capabilities.currentExtent.width == 0 || _capabilities.currentExtent.height == 0 )
             return true;

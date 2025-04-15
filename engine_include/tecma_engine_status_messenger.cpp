@@ -96,7 +96,6 @@ namespace tecma_engine {
             case VK_ERROR_INVALID_VIDEO_STD_PARAMETERS_KHR: return "VK_ERROR_INVALID_VIDEO_STD_PARAMETERS_KHR";
             case VK_ERROR_COMPRESSION_EXHAUSTED_EXT: return "VK_ERROR_COMPRESSION_EXHAUSTED_EXT"; 
             case VK_ERROR_INCOMPATIBLE_SHADER_BINARY_EXT: return "VK_ERROR_INCOMPATIBLE_SHADER_BINARY_EXT";
-            case VK_ERROR_NOT_PERMITTED_EXT: return "VK_ERROR_NOT_PERMITTED_EXT";
             default: return "VK_ERROR_UNKNOWN";
 
         }
@@ -191,6 +190,15 @@ namespace tecma_engine {
 
     }
 
-    const std::string tecma_engine_status_messenger::get_final_tecma_status_message(const std::string _tecma_object_type, const std::string _tecma_result) { return "\t[" + _tecma_object_type + " ] : [ " + _tecma_result + " ]\n"; }
+    const std::string tecma_engine_status_messenger::get_final_tecma_status_message(const std::string _tecma_object_type, const std::string _tecma_result) { 
+        std::string result = "\t[" + _tecma_object_type + " ] : [ " + _tecma_result + " ]\n"; 
+        
+        if(_tecma_object_type == "TECMA_OBJECT_TYPE_WINDOW")
+            result = "\n" + result;
+
+        return result;
+
+
+    }
         
 };

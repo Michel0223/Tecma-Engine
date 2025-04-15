@@ -5,6 +5,7 @@
       "includePath": [
         "${workspaceFolder}/outside_include",
         "${workspaceFolder}/engine_include",
+        "/home/michel0223/Pulpit/Vulkan/1.4.309.0/x86_64/include",
         "/usr/include/glm"
       ],
       "compilerPath": "/usr/bin/gcc",
@@ -14,6 +15,7 @@
       "compilerArgs": [
         "-I${workspaceFolder}/outside_include",
         "-I${workspaceFolder}/engine_include",
+        "-I/home/michel0223/Pulpit/Vulkan/1.4.309.0/x86_64/include",
         "-I/usr/include/glm"
       ]
     }
