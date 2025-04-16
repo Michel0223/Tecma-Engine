@@ -70,6 +70,8 @@ namespace tecma_engine  {
 
         // sekcja vulkana
 
+        extern PFN_vkCmdPushDescriptorSetKHR vkCmdPushDescriptorSetKHR;
+        
         typedef enum VkFunctionMode   {
             VK_FUNCTION_MODE_CREATE = 0,
             VK_FUNCTION_MODE_ALLOCATE = 1,
@@ -90,7 +92,8 @@ namespace tecma_engine  {
         inline const std::string recognize_vk_function_mode(VkFunctionMode mode);
         const std::string allign_vulkan_message(const std::string component);
         const std::string get_final_vk_status_message(const std::string vk_function_mode, const std::string vk_object_type, const std::string vk_result, void *vk_pointer);
-        
+        void load_vulkan_dependencies(const VkDevice &_device);
+
  // ALLOCATED   /
  // CREATED     / 
  // BINDED      /

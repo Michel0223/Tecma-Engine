@@ -23,6 +23,8 @@
 
 #include "tecma_engine_buffer.hpp"
 
+// g++ -o app  "/home/michel0223/Pulpit/Tecma Engine/build/app.cpp"  /home/michel0223/Pulpit/Tecma\ Engine/engine_include/*.cpp  -I"/usr/include/glfw3"  -I"/home/michel0223/Pulpit/vulkan/1.4.309.0/x86_64/include"  -I"/home/michel0223/Pulpit/Tecma Engine/engine_include"  -L"/home/michel0223/Pulpit/vulkan/1.4.309.0/x86_64/lib"  -L/usr/lib -L/usr/lib/x86_64-linux-gnu  -lglfw -lGL -lGLU -lvulkan -lX11 -lXrandr -lXi -lm
+
 namespace tecma_engine  {
     class tecma_engine_window   {
         public:

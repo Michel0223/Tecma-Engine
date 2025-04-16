@@ -37,11 +37,10 @@ namespace tecma_engine   {
 
             if(glfwGetKey(_window->get_window(), GLFW_KEY_ESCAPE) == GLFW_PRESS || glfwWindowShouldClose(_window->get_window()))
                 application_running = false;
+           
+            draw_frame(_device, _swapchain, _window);
 
             _camera->rotate_camera_left(_device);
-            _pipeline->update_descriptor_set(_device, _camera->get_camera_buffer().get_buffer(), frame_index);
-
-            draw_frame(_device, _swapchain, _window);
 
         }
 
@@ -127,7 +126,7 @@ namespace tecma_engine   {
             vkCmdSetViewport(_commandbuffers[image_index], 0, 1, &_viewport);
             vkCmdSetScissor(_commandbuffers[image_index], 0, 1, &_scissors);
             _pipeline->bind_pipeline(_commandbuffers[image_index]);
-            _pipeline->bind_descriptor_set(_commandbuffers[image_index], image_index);
+            _pipeline->update_descriptor_set(_device, _camera->get_camera_buffer().get_buffer(), image_index, _commandbuffers[image_index]);
             _object->bind_vertex_buffer(_device, _commandbuffers[image_index]);
             _object->draw_vertices(_device, _commandbuffers[image_index]);    
         vkCmdEndRenderPass(_commandbuffers[image_index]);
@@ -189,7 +188,7 @@ namespace tecma_engine   {
                 vkCmdSetViewport(_commandbuffers[i], 0, 1, &_viewport);
                 vkCmdSetScissor(_commandbuffers[i], 0, 1, &_scissors);
                 _pipeline->bind_pipeline(_commandbuffers[i]);
-                _pipeline->bind_descriptor_set(_commandbuffers[i], i);
+                _pipeline->update_descriptor_set(_device, _camera->get_camera_buffer().get_buffer(), i, _commandbuffers[i]);
                 _object->bind_vertex_buffer(_device, _commandbuffers[i]);
                 _object->draw_vertices(_device, _commandbuffers[i]);    
             vkCmdEndRenderPass(_commandbuffers[i]);

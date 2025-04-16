@@ -8,7 +8,6 @@ namespace tecma_engine   {
 
         create_descriptor_set_layout(_device);
         create_descriptor_pool(_device);
-        allocate_descriptor_sets(_device);
         create_pipeline_cache(_device);
         create_pipeline_layout(_device);
         create_pipeline(_device, _swapchain);
@@ -25,10 +24,7 @@ namespace tecma_engine   {
 
         for(auto &layout : _descriptor_set_layouts)
             vkDestroyDescriptorSetLayout(_device->get_device(), layout, nullptr);
-        
-        for(auto &set : _descriptor_sets)
-            vkFreeDescriptorSets(_device->get_device(), _descriptor_pool, 1, &set);
-        
+
         vkDestroyDescriptorPool(_device->get_device(), _descriptor_pool, nullptr);
 
         tecma_engine_status_messenger::tecma_component_status(tecma_engine_status_messenger::TECMA_ENGINE_COMPONENT_DESTROY_WITH_SUCCESS, tecma_engine_status_messenger::TECMA_OBJECT_TYPE_PIPELINE);
@@ -46,13 +42,8 @@ namespace tecma_engine   {
         vkCmdBindPipeline(command_buffer, VK_PIPELINE_BIND_POINT_GRAPHICS, _pipeline);
     }
 
-    void tecma_engine_pipeline::bind_descriptor_set(VkCommandBuffer &command_buffer, uint32_t index)   {
-        vkCmdBindDescriptorSets(command_buffer, VK_PIPELINE_BIND_POINT_GRAPHICS, _pipeline_layout, 0, 1, &_descriptor_sets[index], 0, nullptr);
-
-    }
-
     void tecma_engine_pipeline::create_descriptor_set_layout(std::unique_ptr<tecma_engine_device> &_device)  {
-        VkDescriptorSetLayoutCreateInfo _descriptor_set_layout_info{};
+        VkDescriptorSetLayoutCreateInfo _descriptor_set_layout_info[_descriptor_sets.size()];
         VkDescriptorSetLayoutBinding binding{};
 
         _descriptor_set_layouts.resize(tecma_engine_swapchain::MAX_FRAME_IN_FLIGHT);
@@ -63,15 +54,22 @@ namespace tecma_engine   {
         binding.stageFlags = VK_SHADER_STAGE_VERTEX_BIT;  
         binding.pImmutableSamplers = nullptr; 
 
-        _descriptor_set_layout_info.sType = VK_STRUCTURE_TYPE_DESCRIPTOR_SET_LAYOUT_CREATE_INFO;
-        _descriptor_set_layout_info.pNext = nullptr;
-        _descriptor_set_layout_info.flags = VK_DESCRIPTOR_BINDING_UPDATE_AFTER_BIND_BIT;
-        _descriptor_set_layout_info.pBindings = &binding;
-        _descriptor_set_layout_info.bindingCount = 1;
+        for(int i = 0; i < _descriptor_sets.size(); i++)    {
+            _descriptor_set_layout_info[i].sType = VK_STRUCTURE_TYPE_DESCRIPTOR_SET_LAYOUT_CREATE_INFO;
+            _descriptor_set_layout_info[i].pNext = nullptr;
+            _descriptor_set_layout_info[i].pBindings = &binding;
+            _descriptor_set_layout_info[i].bindingCount = 1;
 
-        for(auto &layout : _descriptor_set_layouts)
-            tecma_engine_status_messenger::vulkan_component_status(layout, vkCreateDescriptorSetLayout(_device->get_device(), &_descriptor_set_layout_info, nullptr, &layout), VK_OBJECT_TYPE_DESCRIPTOR_SET_LAYOUT, tecma_engine_status_messenger::VK_FUNCTION_MODE_CREATE);
+            if(i == 0)
+                _descriptor_set_layout_info[i].flags = VK_DESCRIPTOR_BINDING_UPDATE_AFTER_BIND_BIT;
+            else
+                _descriptor_set_layout_info[i].flags = 0;
+            
+            tecma_engine_status_messenger::vulkan_component_status(_descriptor_set_layouts[i], vkCreateDescriptorSetLayout(_device->get_device(), &_descriptor_set_layout_info[i], nullptr, &_descriptor_set_layouts[i]), VK_OBJECT_TYPE_DESCRIPTOR_SET_LAYOUT, tecma_engine_status_messenger::VK_FUNCTION_MODE_CREATE);
 
+
+        }
+ 
     }
     
     void tecma_engine_pipeline::create_pipeline_cache(std::unique_ptr<tecma_engine_device> &_device)  {
@@ -136,21 +134,8 @@ g++ -o app
         tecma_engine_status_messenger::vulkan_component_status(_descriptor_pool, vkCreateDescriptorPool(_device->get_device(), &_descriptor_pool_info, nullptr, &_descriptor_pool), VK_OBJECT_TYPE_DESCRIPTOR_POOL, tecma_engine_status_messenger::VK_FUNCTION_MODE_CREATE);
 
     }
-    
-    void tecma_engine_pipeline::allocate_descriptor_sets(std::unique_ptr<tecma_engine_device> &_device)    {
-        VkDescriptorSetAllocateInfo alloc_info{};
-  
-        alloc_info.sType = VK_STRUCTURE_TYPE_DESCRIPTOR_SET_ALLOCATE_INFO;
-        alloc_info.pNext = nullptr;
-        alloc_info.descriptorPool = _descriptor_pool;
-        alloc_info.descriptorSetCount = static_cast<uint32_t>(_descriptor_set_layouts.size());
-        alloc_info.pSetLayouts = _descriptor_set_layouts.data();
 
-        tecma_engine_status_messenger::vulkan_component_status(_descriptor_sets.data(), vkAllocateDescriptorSets(_device->get_device(), &alloc_info, _descriptor_sets.data()), VK_OBJECT_TYPE_DESCRIPTOR_SET, tecma_engine_status_messenger::VK_FUNCTION_MODE_ALLOCATE);
-
-    }
-
-    void tecma_engine_pipeline::update_descriptor_set(std::unique_ptr<tecma_engine_device> &_device, const VkBuffer &camera_buffer, uint32_t index)  {
+    void tecma_engine_pipeline::update_descriptor_set(std::unique_ptr<tecma_engine_device> &_device, const VkBuffer &camera_buffer, uint32_t index, VkCommandBuffer &command_buffer)  {
         VkWriteDescriptorSet write_descriptor_set;
         VkDescriptorBufferInfo uniform_buffer_info{};
         
@@ -167,8 +152,8 @@ g++ -o app
         write_descriptor_set.descriptorCount = 1;
         write_descriptor_set.pBufferInfo = &uniform_buffer_info;
 
-        vkUpdateDescriptorSets(_device->get_device(), 1, &write_descriptor_set, 0, nullptr);
-    
+        tecma_engine_status_messenger::vkCmdPushDescriptorSetKHR(command_buffer, VK_PIPELINE_BIND_POINT_GRAPHICS, _pipeline_layout, 0, 1, &write_descriptor_set);
+
     }
     
     void tecma_engine_pipeline::create_pipeline(std::unique_ptr<tecma_engine_device> &_device, std::unique_ptr<tecma_engine_swapchain> &_swapchain)    {

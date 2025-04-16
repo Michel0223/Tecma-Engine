@@ -10,6 +10,7 @@ namespace tecma_engine  {
         create_device();
         create_command_pool();
 
+        tecma_engine_status_messenger::load_vulkan_dependencies(_device);
         tecma_engine_status_messenger::tecma_component_status(tecma_engine_status_messenger::TECMA_ENGINE_COMPONENT_CREATED_WITH_SUCCESS, tecma_engine_status_messenger::TECMA_OBJECT_TYPE_DEVICE);
 
     }
@@ -138,9 +139,11 @@ namespace tecma_engine  {
         uint32_t physical_device_count = 0;
         
         vkEnumeratePhysicalDevices(_instance, &physical_device_count, nullptr);
-
-        if(physical_device_count == 0)
+        
+        if(physical_device_count == 0)  {
             throw std::runtime_error("Nie wykryto zadnego VkPhysicalDevice!");
+
+        }
 
         std::vector<VkPhysicalDevice> physical_devices(physical_device_count);
 
@@ -166,8 +169,11 @@ namespace tecma_engine  {
                 throw std::runtime_error("Nie udalo sie uzyskac VkSurfaceCapabilitiesKHR!");
             
         }
-        else
+        else    {
+            std::cout << is_surface_format_available(requested_format) << " " << is_present_mode_available(requested_present_mode) <<std::endl;
             throw std::runtime_error("Nie udalo sie zaainicjowac komponentow VkPhysicalDevice!");
+
+        }
 
     }
 
@@ -326,6 +332,8 @@ namespace tecma_engine  {
                 if(strcmp(extension.extensionName, _instance_extensions[i]) == 0)
                     supported_extensions++;
 
+            std::cout << extension.extensionName << std::endl;
+
         }
 
         if(supported_extensions == _instance_extensions.size())
@@ -450,6 +458,8 @@ namespace tecma_engine  {
 
             }
 
+            std::cout << "\nsurface format: " << format.format << " " << format.colorSpace << std::endl;
+
         }
 
         return false;
@@ -474,6 +484,8 @@ namespace tecma_engine  {
                 return true;
 
             }
+
+            std::cout << "\npresent mode: " << present_mode << std::endl;
 
         }
 

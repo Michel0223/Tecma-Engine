@@ -31,8 +31,7 @@ namespace tecma_engine   {
             const VkPipeline &get_pipeline() const;
 
             void bind_pipeline(VkCommandBuffer &command_buffer);
-            void bind_descriptor_set(VkCommandBuffer &command_buffer, uint32_t index);
-            void update_descriptor_set(std::unique_ptr<tecma_engine_device> &_device, const VkBuffer &camera_buffer, uint32_t index);
+            void update_descriptor_set(std::unique_ptr<tecma_engine_device> &_device, const VkBuffer &camera_buffer, uint32_t index, VkCommandBuffer &command_buffer);
 
         private:
             std::vector<VkDescriptorSetLayout> _descriptor_set_layouts;
@@ -48,7 +47,6 @@ namespace tecma_engine   {
             void create_pipeline_cache(std::unique_ptr<tecma_engine_device> &_device);
             void create_pipeline_layout(std::unique_ptr<tecma_engine_device> &_device);
             void create_descriptor_pool(std::unique_ptr<tecma_engine_device> &_device);
-            void allocate_descriptor_sets(std::unique_ptr<tecma_engine_device> &_device);
             void create_pipeline(std::unique_ptr<tecma_engine_device> &_device, std::unique_ptr<tecma_engine_swapchain> &_swapchain);
 
     };

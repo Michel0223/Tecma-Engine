@@ -12,9 +12,6 @@ namespace tecma_engine  {
         VkDeviceSize _camera_ubo_size = sizeof(uniform_buffer);
         _camera_buffer.create_buffer(_device->get_device(), _device->get_physical_device(), VK_BUFFER_USAGE_UNIFORM_BUFFER_BIT, _camera_ubo_size, &_camera_uniform_buffer, _device->get_present_index(), _device->get_graphics_index(), _device->get_queue_family_indices());
         
-        for(int i = 0; i < tecma_engine_swapchain::MAX_FRAME_IN_FLIGHT; i++)
-            _pipeline->update_descriptor_set(_device, _camera_buffer.get_buffer(), i);
-
         tecma_engine_status_messenger::tecma_component_status(tecma_engine_status_messenger::TECMA_ENGINE_COMPONENT_CREATED_WITH_SUCCESS, tecma_engine_status_messenger::TECMA_OBJECT_TYPE_CAMERA);
 
     }

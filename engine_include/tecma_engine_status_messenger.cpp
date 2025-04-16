@@ -3,6 +3,11 @@
 namespace tecma_engine {
     // sekcja vulkana
 
+    namespace tecma_engine_status_messenger {
+        PFN_vkCmdPushDescriptorSetKHR vkCmdPushDescriptorSetKHR = nullptr;
+    
+    }
+
     void tecma_engine_status_messenger::vulkan_component_status(void *vk_pointer, VkResult result, VkObjectType type, VkFunctionMode mode)    {
         const std::string status_message = get_final_vk_status_message(recognize_vk_function_mode(mode), recognize_vk_object_type(type), recognize_vk_result(result), vk_pointer);
 
@@ -146,16 +151,21 @@ namespace tecma_engine {
     
     }
 
+    void tecma_engine_status_messenger::load_vulkan_dependencies(const VkDevice &_device)   {
+        vkCmdPushDescriptorSetKHR = 
+        (PFN_vkCmdPushDescriptorSetKHR)vkGetDeviceProcAddr(_device, "vkCmdPushDescriptorSetKHR");
+
+        if(!vkCmdPushDescriptorSetKHR)
+            throw std::runtime_error("nope");
+
+    }
+
     // sekcja tecmy
 
     void tecma_engine_status_messenger::tecma_component_status(tecma_result result, tecma_object_type type) {
         const std::string status_message = get_final_tecma_status_message(recognize_tecma_object_type(type), recognize_tecma_result(result));
 
-        if(result == TECMA_ENGINE_COMPONENT_CREATED_WITH_SUCCESS)
-            std::cout << status_message;
-        else
-            throw std::runtime_error(status_message.c_str());
-
+        std::cout << status_message;
 
     }
 
@@ -197,7 +207,6 @@ namespace tecma_engine {
             result = "\n" + result;
 
         return result;
-
 
     }
         
