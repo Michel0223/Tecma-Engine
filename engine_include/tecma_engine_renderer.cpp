@@ -100,7 +100,7 @@ namespace tecma_engine   {
 
         tecma_engine_status_messenger::vulkan_component_status(_commandbuffers[image_index], vkBeginCommandBuffer(_commandbuffers[image_index], &_commandbuffer_begin_info), VK_OBJECT_TYPE_COMMAND_BUFFER, tecma_engine_status_messenger::VK_FUNCTION_MODE_BEGIN);
 
-        _clear_value[0].color = {.05f, .05f, .05f, 1.f};
+        _clear_value[0].color = {.5f, .0f, .0f, 1.f};
         _clear_value[1].depthStencil = {1.0f, 0};
 
         _renderpass_begin_info.sType = VK_STRUCTURE_TYPE_RENDER_PASS_BEGIN_INFO;
@@ -162,7 +162,7 @@ namespace tecma_engine   {
 
             tecma_engine_status_messenger::vulkan_component_status(_commandbuffers[i], vkBeginCommandBuffer(_commandbuffers[i], &_commandbuffer_begin_info), VK_OBJECT_TYPE_COMMAND_BUFFER, tecma_engine_status_messenger::VK_FUNCTION_MODE_BEGIN);
      
-            _clear_value[0].color = {.05f, .05f, .05f, 1.f};
+            _clear_value[0].color = {.5f, .0f, .0f, 1.f};
             _clear_value[1].depthStencil = {1.0f, 0};
 
             _renderpass_begin_info.sType = VK_STRUCTURE_TYPE_RENDER_PASS_BEGIN_INFO;

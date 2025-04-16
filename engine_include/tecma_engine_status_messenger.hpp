@@ -15,13 +15,14 @@
 
     #include <GLFW/glfw3native.h>
 #elif defined(__linux__)
-    #include <vulkan/vulkan.h>
     #include <X11/Xlib.h>
+    #include <vulkan/vulkan.h>
     #include <vulkan/vulkan_xlib.h>
 
-    #include <GLFW/glfw3.h>
-
+    #define VK_USE_PLATFORM_XLIB_KHR 
     #define GLFW_INCLUDE_VULKAN
+
+    #include <GLFW/glfw3.h>
 
     #define GLFW_EXPOSE_NATIVE_XLIB
 
@@ -30,6 +31,7 @@
 
 #include <string>
 #include <iostream>
+#include <stdio.h>
 #include <vector>
 #include <stdexcept>
 #include <memory>
@@ -70,8 +72,6 @@ namespace tecma_engine  {
 
         // sekcja vulkana
 
-        extern PFN_vkCmdPushDescriptorSetKHR vkCmdPushDescriptorSetKHR;
-        
         typedef enum VkFunctionMode   {
             VK_FUNCTION_MODE_CREATE = 0,
             VK_FUNCTION_MODE_ALLOCATE = 1,
@@ -86,6 +86,62 @@ namespace tecma_engine  {
 
         } VkFunctionMode;
 
+        extern PFN_vkCmdPushDescriptorSetKHR vkCmdPushDescriptorSetKHR;
+        extern struct tecma_engine_messenger_status_messages STATUS_MESSENGER_MESSAGES;
+        extern struct tecma_engine_messenger_status_types STATUS_MESSENGER_TYPES;
+        
+        /*
+        struct tecma_engine_messenger_status_messages {
+            static constexpr const char* CREATED = "\033[38;2;0;255;223m[ \033[38;2;0;255;0mCREATED\t\t\033[38;2;0;255;223m] \033[38;2;34;42;121m: ";     // zielony
+            static constexpr const char* BINDED = "\033[38;2;0;255;223m[ \033[38;2;0;0;255mBINDED\t\t\033[38;2;0;255;223m] \033[38;2;34;42;121m: ";       // niebieski
+            static constexpr const char* ALLOCATED = "\033[38;2;0;255;223m[ \033[38;2;255;165;0mALLOCATED\t\033[38;2;0;255;223m] \033[38;2;34;42;121m: ";   // pomaranczowy
+            static constexpr const char* MAPPED = "\033[38;2;0;255;223m[ \033[38;2;100;0;66mMAPPED\t\t\033[38;2;0;255;223m] \033[38;2;34;42;121m: ";       // ciemny fiolet
+            static constexpr const char* WAITED = "\033[38;2;0;255;223m[ \033[38;2;206;0;137mWAITED\t\t\033[38;2;0;255;223m] \033[38;2;34;42;121m: ";       // rozowy
+            static constexpr const char* BEGUN = "\033[38;2;0;255;223m[ \033[38;2;255;255;255mBEGUN\t\t\033[38;2;0;255;223m] \033[38;2;34;42;121m: ";       // bialy
+            static constexpr const char* ENDED = "\033[38;2;0;255;223m[ \033[38;2;154;154;154mENDED\t\t\033[38;2;0;255;223m] \033[38;2;34;42;121m: ";       // jasny szary
+            static constexpr const char* RESETED = "\033[38;2;0;255;223m[ \033[38;2;0;104;111mRESETED\t\t\033[38;2;0;255;223m] \033[38;2;34;42;121m: ";     // ala morska zielen                            
+            static constexpr const char* SUBMITED = "\033[38;2;0;255;223m[ \033[38;2;125;0;0mSUBMITED\t\033[38;2;0;255;223m] \033[38;2;34;42;121m: ";                         // ala kurwa ciemny czerwony
+            static constexpr const char* PRESENTED = "\033[38;2;0;255;223m[ \033[38;2;129;203;0mPRESENTED\t\033[38;2;0;255;223m] \033[38;2;34;42;121m: "; // ala kurwa jasny zielony nie wiem kurwa jebac to w pizdu do kurwy zajebanej sobie zmiencie jak wam sie chuje zajebane nie podoba
+            static constexpr const char* DESTROYED = "\033[38;2;0;255;223m[ \033[38;2;255;0;0mDESTROYED\t\033[38;2;0;255;223m] \033[38;2;34;42;121m: ";   //czerwony
+
+        }; */
+
+        /*
+        struct tecma_engine_messenger_status_types {
+            // sekcja vulkana
+
+            static constexpr const char* _VK_QUEUE = "[ VkQueue\t\t\t\t\t]";                 
+            static constexpr const char* _VK_EVENT = "[ VkEvent\t\t\t\t\t]";                 
+            static constexpr const char* _VK_FENCE = "[ VkFence\t\t\t\t\t]";                 
+            static constexpr const char* _VK_IMAGE = "[ VkImage\t\t\t\t\t]";                                   
+            static constexpr const char* _VK_DEVICE = "[ VkDevice\t\t\t\t]";                
+            static constexpr const char* _VK_BUFFER = "[ VkBuffer\t\t\t\t]";                
+            static constexpr const char* _VK_SAMPLER = "[ VkSampler\t\t\t\t]";               
+            static constexpr const char* _VK_INSTANCE = "[ VkInstance\t\t\t\t]";              
+            static constexpr const char* _VK_PIPELINE = "[ VkPipeline\t\t\t\t]";              
+            static constexpr const char* _VK_IMAGE_VIEW = "[ VkImageView\t\t\t\t]";             
+            static constexpr const char* _VK_SEMAPHORE = "[ VkSemaphore\t\t\t\t]";             
+            static constexpr const char* _VK_QUERY_POOL = "[ VkQueryPool\t\t\t\t]";             
+            static constexpr const char* _VK_RENDER_PASS = "[ VkRenderPass\t\t\t]";            
+            static constexpr const char* _VK_BUFFER_VIEW = "[ VkBufferView\t\t\t]";            
+            static constexpr const char* _VK_SURFACE_KHR = "[ VkSurfaceKHR\t\t\t]";            
+            static constexpr const char* _VK_COMMAND_POOL = "[ VkCommandPool\t\t\t]";           
+            static constexpr const char* _VK_FRAME_BUFFER = "[ VkFramebuffer\t\t\t]";           
+            static constexpr const char* _VK_SWAPCHAIN_KHR = "[ VkSwapchainKHR\t\t\t]";          
+            static constexpr const char* _VK_SHADER_MODULE = "[ VkShaderModule\t\t\t]";          
+            static constexpr const char* _VK_DEVICE_MEMORY = "[ VkDeviceMemory\t\t\t]";          
+            static constexpr const char* _VK_DESCRIPTOR_SET = "[ VkDescriptorSet\t\t\t]";         
+            static constexpr const char* _VK_COMMAND_BUFFER = "[ VkCommandBuffer\t\t\t]";         
+            static constexpr const char* _VK_PIPELINE_CACHE = "[ VkPipelineCache\t\t\t]";         
+            static constexpr const char* _VK_DESCRIPTOR_POOL = "[ VkDescripotPool\t\t\t]";         
+            static constexpr const char* _VK_PHYSICAL_DEVICE = "[ VkPhysicalDevice\t\t]";        
+            static constexpr const char* _VK_PIPELINE_LAYOUT = "[ VkPipelineLayout\t\t]";        
+            static constexpr const char* _VK_DESCRIPTOR_SET_LAYOUT = "[ VkDescriptorSetLayout\t]";   
+
+        };
+
+        */
+
         void vulkan_component_status(void *vk_pointer, VkResult result, VkObjectType type, VkFunctionMode mode);
         inline const std::string recognize_vk_result(VkResult result);
         inline const std::string recognize_vk_object_type(VkObjectType type);
@@ -93,17 +149,6 @@ namespace tecma_engine  {
         const std::string allign_vulkan_message(const std::string component);
         const std::string get_final_vk_status_message(const std::string vk_function_mode, const std::string vk_object_type, const std::string vk_result, void *vk_pointer);
         void load_vulkan_dependencies(const VkDevice &_device);
-
- // ALLOCATED   /
- // CREATED     / 
- // BINDED      /
- // BEGUN       /
- // EMDED       /     
- // MAPPED      /
- // WAITED      /
- // RESETED     /
- // SUBMITED    /
- // PRESENTED   /
 
         // sekcja tecmy
 
