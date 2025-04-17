@@ -86,17 +86,11 @@ namespace tecma_engine  {
     void tecma_engine_buffer::update_buffer(const VkDevice &_device, void* data, VkDeviceSize new_size)  {
         void* mapped_memory;
 
-        VkMappedMemoryRange memory_range{};
-        memory_range.sType = VK_STRUCTURE_TYPE_MAPPED_MEMORY_RANGE;
-        memory_range.pNext = nullptr;
-        memory_range.memory = _memory;
-        memory_range.size = _size;
-
-        _size = new_size;
-
         tecma_engine_status_messenger::vulkan_component_status(_memory, vkMapMemory(_device, _memory, 0, _size, 0, &mapped_memory), VK_OBJECT_TYPE_DEVICE_MEMORY, tecma_engine_status_messenger::VK_FUNCTION_MODE_MAP);
         memcpy(mapped_memory, data, _size);
         vkUnmapMemory(_device, _memory);
+
+        _size = new_size;
 
     }
 

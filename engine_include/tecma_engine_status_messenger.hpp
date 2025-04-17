@@ -15,18 +15,15 @@
 
     #include <GLFW/glfw3native.h>
 #elif defined(__linux__)
+    #define GLFW_INCLUDE_VULKAN
+    #define VK_USE_PLATFORM_XLIB_KHR
+    #define GLFW_EXPOSE_NATIVE_X11
+
+    #include <GLFW/glfw3.h>
+    #include <GLFW/glfw3native.h>
     #include <X11/Xlib.h>
     #include <vulkan/vulkan.h>
     #include <vulkan/vulkan_xlib.h>
-
-    #define VK_USE_PLATFORM_XLIB_KHR 
-    #define GLFW_INCLUDE_VULKAN
-
-    #include <GLFW/glfw3.h>
-
-    #define GLFW_EXPOSE_NATIVE_XLIB
-
-    #include <GLFW/glfw3native.h>
 #endif
 
 #include <string>
@@ -99,6 +96,7 @@ namespace tecma_engine  {
         inline const char* recognize_component_type(VkObjectType type);
         inline const char* get_vk_function_mode_color(VkFunctionMode mode);
         inline const char* recognize_vk_function_mode(VkFunctionMode mode);
+        inline const char* get_vk_result(VkResult result);
 
         // sekcja tecmy
 

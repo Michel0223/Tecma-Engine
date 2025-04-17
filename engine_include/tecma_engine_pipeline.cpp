@@ -61,12 +61,11 @@ namespace tecma_engine   {
             _descriptor_set_layout_info[i].bindingCount = 1;
 
             if(i == 0)
-                _descriptor_set_layout_info[i].flags = VK_DESCRIPTOR_BINDING_UPDATE_AFTER_BIND_BIT;
+                _descriptor_set_layout_info[i].flags = VK_DESCRIPTOR_SET_LAYOUT_CREATE_PUSH_DESCRIPTOR_BIT_KHR;
             else
                 _descriptor_set_layout_info[i].flags = 0;
             
             tecma_engine_status_messenger::vulkan_component_status(_descriptor_set_layouts[i], vkCreateDescriptorSetLayout(_device->get_device(), &_descriptor_set_layout_info[i], nullptr, &_descriptor_set_layouts[i]), VK_OBJECT_TYPE_DESCRIPTOR_SET_LAYOUT, tecma_engine_status_messenger::VK_FUNCTION_MODE_CREATE);
-
 
         }
  
@@ -135,7 +134,7 @@ g++ -o app
 
     }
 
-    void tecma_engine_pipeline::update_descriptor_set(std::unique_ptr<tecma_engine_device> &_device, const VkBuffer &camera_buffer, uint32_t index, VkCommandBuffer &command_buffer)  {
+    void tecma_engine_pipeline::push_descriptor_set(std::unique_ptr<tecma_engine_device> &_device, const VkBuffer &camera_buffer, VkCommandBuffer &command_buffer)  {
         VkWriteDescriptorSet write_descriptor_set;
         VkDescriptorBufferInfo uniform_buffer_info{};
         
@@ -146,7 +145,6 @@ g++ -o app
         write_descriptor_set.sType = VK_STRUCTURE_TYPE_WRITE_DESCRIPTOR_SET;
         write_descriptor_set.pNext = nullptr;
         write_descriptor_set.dstBinding = 0;
-        write_descriptor_set.dstSet = _descriptor_sets[index];
         write_descriptor_set.dstArrayElement = 0;
         write_descriptor_set.descriptorType = VK_DESCRIPTOR_TYPE_UNIFORM_BUFFER;
         write_descriptor_set.descriptorCount = 1;

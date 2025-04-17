@@ -100,7 +100,7 @@ namespace tecma_engine   {
 
         tecma_engine_status_messenger::vulkan_component_status(_commandbuffers[image_index], vkBeginCommandBuffer(_commandbuffers[image_index], &_commandbuffer_begin_info), VK_OBJECT_TYPE_COMMAND_BUFFER, tecma_engine_status_messenger::VK_FUNCTION_MODE_BEGIN);
 
-        _clear_value[0].color = {.5f, .0f, .0f, 1.f};
+        _clear_value[0].color = {1.f, 1.f, 1.f, 1.f};
         _clear_value[1].depthStencil = {1.0f, 0};
 
         _renderpass_begin_info.sType = VK_STRUCTURE_TYPE_RENDER_PASS_BEGIN_INFO;
@@ -126,7 +126,7 @@ namespace tecma_engine   {
             vkCmdSetViewport(_commandbuffers[image_index], 0, 1, &_viewport);
             vkCmdSetScissor(_commandbuffers[image_index], 0, 1, &_scissors);
             _pipeline->bind_pipeline(_commandbuffers[image_index]);
-            _pipeline->update_descriptor_set(_device, _camera->get_camera_buffer().get_buffer(), image_index, _commandbuffers[image_index]);
+            _pipeline->push_descriptor_set(_device, _camera->get_camera_buffer().get_buffer(), _commandbuffers[image_index]);
             _object->bind_vertex_buffer(_device, _commandbuffers[image_index]);
             _object->draw_vertices(_device, _commandbuffers[image_index]);    
         vkCmdEndRenderPass(_commandbuffers[image_index]);
@@ -162,7 +162,7 @@ namespace tecma_engine   {
 
             tecma_engine_status_messenger::vulkan_component_status(_commandbuffers[i], vkBeginCommandBuffer(_commandbuffers[i], &_commandbuffer_begin_info), VK_OBJECT_TYPE_COMMAND_BUFFER, tecma_engine_status_messenger::VK_FUNCTION_MODE_BEGIN);
      
-            _clear_value[0].color = {.5f, .0f, .0f, 1.f};
+            _clear_value[0].color = {1.f, 1.f, 1.f, 1.f};
             _clear_value[1].depthStencil = {1.0f, 0};
 
             _renderpass_begin_info.sType = VK_STRUCTURE_TYPE_RENDER_PASS_BEGIN_INFO;
@@ -188,7 +188,7 @@ namespace tecma_engine   {
                 vkCmdSetViewport(_commandbuffers[i], 0, 1, &_viewport);
                 vkCmdSetScissor(_commandbuffers[i], 0, 1, &_scissors);
                 _pipeline->bind_pipeline(_commandbuffers[i]);
-                _pipeline->update_descriptor_set(_device, _camera->get_camera_buffer().get_buffer(), i, _commandbuffers[i]);
+                _pipeline->push_descriptor_set(_device, _camera->get_camera_buffer().get_buffer(), _commandbuffers[i]);
                 _object->bind_vertex_buffer(_device, _commandbuffers[i]);
                 _object->draw_vertices(_device, _commandbuffers[i]);    
             vkCmdEndRenderPass(_commandbuffers[i]);

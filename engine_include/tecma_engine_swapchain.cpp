@@ -441,7 +441,7 @@ namespace tecma_engine  {
     
         auto result = vkQueuePresentKHR(_device->get_graphics_queue(), &present_info);
     
-        tecma_engine_status_messenger::vulkan_component_status(_device->get_graphics_queue(), result, VK_OBJECT_TYPE_QUEUE, tecma_engine_status_messenger::VK_FUNCTION_MODE_SUBMIT);
+        tecma_engine_status_messenger::vulkan_component_status(_device->get_graphics_queue(), result, VK_OBJECT_TYPE_QUEUE, tecma_engine_status_messenger::VK_FUNCTION_MODE_PRESENT);
 
         current_frame = (current_frame + 1) % MAX_FRAME_IN_FLIGHT;
     

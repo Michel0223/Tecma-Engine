@@ -128,7 +128,7 @@ namespace tecma_engine  {
             xlib_surface_info.pNext = nullptr;
             xlib_surface_info.flags = 0;
             xlib_surface_info.dpy = XOpenDisplay(nullptr);
-            xlib_surface_info.window = DefaultRootWindow(xlib_surface_info.dpy);
+            xlib_surface_info.window = glfwGetX11Window (_window);
 
             tecma_engine_status_messenger::vulkan_component_status(_surface, vkCreateXlibSurfaceKHR(_instance, &xlib_surface_info, nullptr, &_surface), VK_OBJECT_TYPE_SURFACE_KHR, tecma_engine_status_messenger::VK_FUNCTION_MODE_CREATE);
         #endif

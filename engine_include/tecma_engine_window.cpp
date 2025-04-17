@@ -36,6 +36,7 @@ namespace tecma_engine  {
         if(!glfwInit()) 
             throw std::runtime_error("Nie udalo sie przeprowadzic glfwInit() z powodzeniem!");
 
+        glfwWindowHint(GLFW_CLIENT_API, GLFW_NO_API);
         _window = glfwCreateWindow(_width, _height, _title, nullptr, nullptr);
 
         if(!_window)

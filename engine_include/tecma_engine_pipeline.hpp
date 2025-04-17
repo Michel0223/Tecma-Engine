@@ -31,7 +31,7 @@ namespace tecma_engine   {
             const VkPipeline &get_pipeline() const;
 
             void bind_pipeline(VkCommandBuffer &command_buffer);
-            void update_descriptor_set(std::unique_ptr<tecma_engine_device> &_device, const VkBuffer &camera_buffer, uint32_t index, VkCommandBuffer &command_buffer);
+            void push_descriptor_set(std::unique_ptr<tecma_engine_device> &_device, const VkBuffer &camera_buffer, VkCommandBuffer &command_buffer);
 
         private:
             std::vector<VkDescriptorSetLayout> _descriptor_set_layouts;
