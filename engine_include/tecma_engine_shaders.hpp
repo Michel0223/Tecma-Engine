@@ -12,7 +12,7 @@
 #define VERT_EXT ".vert.spv"
 #define FRAG_EXT ".frag.spv"
 
-namespace tecma_engine   {
+namespace __TECMA_ENGINE__   {
     class tecma_engine_shaders    {
         public:
             tecma_engine_shaders(std::unique_ptr<tecma_engine_device> &_device, const std::string &vert_path, const std::string &frag_path);

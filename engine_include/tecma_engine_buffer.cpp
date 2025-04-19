@@ -1,16 +1,16 @@
 #include "tecma_engine_buffer.hpp"
 
-namespace tecma_engine  {
-    tecma_engine_buffer::tecma_engine_buffer()  {
+namespace __TECMA_ENGINE__  {
+    __TECMA_ENGINE_BUFFER__::tecma_engine_buffer()  {
         tecma_engine_status_messenger::tecma_component_status(tecma_engine_status_messenger::TECMA_ENGINE_COMPONENT_CREATED_WITH_SUCCESS, tecma_engine_status_messenger::TECMA_OBJECT_TYPE_BUFFER);
 
     }
 
-    const VkBuffer &tecma_engine_buffer::get_buffer() const { return _buffer; }
-    const VkDeviceMemory &tecma_engine_buffer::get_memory() const { return _memory; }
-    const VkDeviceSize &tecma_engine_buffer::get_size() const { return _size; }
+    const VkBuffer &__TECMA_ENGINE_BUFFER__::get_buffer() const { return _buffer; }
+    const VkDeviceMemory &__TECMA_ENGINE_BUFFER__::get_memory() const { return _memory; }
+    const VkDeviceSize &__TECMA_ENGINE_BUFFER__::get_size() const { return _size; }
 
-    uint32_t tecma_engine_buffer::find_memory_type(const VkPhysicalDevice &_device, uint32_t type_filter, VkMemoryPropertyFlags properties) {
+    uint32_t __TECMA_ENGINE_BUFFER__::find_memory_type(const VkPhysicalDevice &_device, uint32_t type_filter, VkMemoryPropertyFlags properties) {
         VkPhysicalDeviceMemoryProperties memory_properties;
         vkGetPhysicalDeviceMemoryProperties(_device, &memory_properties);
 
@@ -23,7 +23,7 @@ namespace tecma_engine  {
 
     }
     
-    void tecma_engine_buffer::create_buffer(const VkDevice &_device, const VkPhysicalDevice _physical_device, VkBufferUsageFlags usage, VkDeviceSize init_size, const void* buffer_data, uint32_t present_index, uint32_t graphics_index, std::vector<uint32_t> queue_family_indices)   {
+    void __TECMA_ENGINE_BUFFER__::create_buffer(const VkDevice &_device, const VkPhysicalDevice _physical_device, VkBufferUsageFlags usage, VkDeviceSize init_size, const void* buffer_data, uint32_t present_index, uint32_t graphics_index, std::vector<uint32_t> queue_family_indices)   {
         VkBufferCreateInfo buffer_info{};
         _size = init_size;
 

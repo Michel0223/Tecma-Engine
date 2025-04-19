@@ -1,9 +1,9 @@
 #ifndef TECMA_ENGINE_RENDERER_HPP
 #define TECMA_ENGINE_RENDERER_HPP
 
-#include "tecma_engine_camera.hpp"
+#include "tecma_engine_program_controler.hpp"
 
-namespace tecma_engine   {
+namespace __TECMA_ENGINE__   {
     class tecma_engine_renderer  {
         public:
             tecma_engine_renderer(std::unique_ptr<tecma_engine_window> &_window, std::unique_ptr<tecma_engine_device> &_device, std::unique_ptr<tecma_engine_swapchain> &_swapchain, const std::string &vert_path, const std::string &frag_path);
@@ -16,7 +16,8 @@ namespace tecma_engine   {
             std::vector<VkCommandBuffer> _commandbuffers;
             
             uint32_t frame_index = 0;
-            
+
+            std::unique_ptr<tecma_engine_program_controler> controler = nullptr;
             std::unique_ptr<tecma_engine_pipeline> _pipeline = nullptr;
             std::unique_ptr<tecma_engine_object> _object = nullptr;
             std::unique_ptr<tecma_engine_camera> _camera = nullptr;

@@ -1,55 +1,12 @@
 #ifndef TECMA_ENGINE_STATUS_MESSENGER_HPP
 #define TECMA_ENGINE_STATUS_MESSENGER_HPP
 
-#if defined(__WIN32) || defined(__WIN64)
-    #include <windows.h>
-    #include <vulkan/vulkan.h>
-    #include <vulkan/vulkan_win32.h>
 
-    #define VK_USE_PLATFORM_WIN32_KHR
-    #define GLFW_INCLUDE_VULKAN
 
-    #include <GLFW/glfw3.h>
-
-    #define GLFW_EXPOSE_NATIVE_WIN32
-
-    #include <GLFW/glfw3native.h>
-#elif defined(__linux__)
-    #define GLFW_INCLUDE_VULKAN
-    #define VK_USE_PLATFORM_XLIB_KHR
-    #define GLFW_EXPOSE_NATIVE_X11
-
-    #include <GLFW/glfw3.h>
-    #include <GLFW/glfw3native.h>
-    #include <X11/Xlib.h>
-    #include <vulkan/vulkan.h>
-    #include <vulkan/vulkan_xlib.h>
-#endif
-
-#include <string>
-#include <iostream>
-#include <stdio.h>
-#include <vector>
-#include <stdexcept>
-#include <memory>
-#include <array>
-#include <thread>
-#include <atomic>
-#include <sstream>
-
-#define GLM_FORCE_DEPTH_ZERO_TO_ONE
-
-#include <glm/glm.hpp>
-#include <glm/gtc/matrix_transform.hpp>
-#include <glm/gtc/type_ptr.hpp>
-
-namespace tecma_engine  {
+namespace __TECMA_ENGINE__  {
     namespace tecma_engine_status_messenger {
         extern PFN_vkCmdPushDescriptorSetKHR vkCmdPushDescriptorSetKHR;
-        extern struct tecma_engine_messenger_status_messages STATUS_MESSENGER_MESSAGES;
-        extern struct tecma_engine_messenger_status_messages_elements STATUS_MESSENGER_ELEMENTS;
-        extern struct tecma_engine_messenger_status_messages_elements_colors STATUS_MESSENGER_ELEMENTS_COLORS;
-
+        
         typedef enum tecma_result   {
             TECMA_ENGINE_COMPONENT_CREATED_WITH_SUCCESS = 0,
             TECMA_ENGINE_COMPONENT_CREATED_WITH_FAILURE = -1,

@@ -3,7 +3,7 @@
 
 #include "tecma_engine_shaders.hpp"
 
-namespace tecma_engine   {
+namespace __TECMA_ENGINE__   {
     struct uniform_buffer   {
         glm::mat4 model;
         glm::mat4 view;

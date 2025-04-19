@@ -1,6 +1,6 @@
 #include "tecma_engine_window.hpp"
 
-namespace tecma_engine  {
+namespace __TECMA_ENGINE__  {
     tecma_engine_window::tecma_engine_window(const int &width, const int& height, const char* title) : _width(width), _height(height), _title(title)  {
         create_window();
 

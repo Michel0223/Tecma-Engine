@@ -1,6 +1,6 @@
 #include "tecma_engine_pipeline.hpp"
 
-namespace tecma_engine   {
+namespace __TECMA_ENGINE__   {
     tecma_engine_pipeline::tecma_engine_pipeline(std::unique_ptr<tecma_engine_device> &_device, std::unique_ptr<tecma_engine_swapchain> &_swapchain, const std::string &vert_path, const std::string &frag_path)    {
         _shaders = std::make_unique<tecma_engine_shaders>(_device, vert_path, frag_path);
 
@@ -115,20 +115,6 @@ namespace tecma_engine   {
         _descriptor_pool_info.maxSets = _descriptor_sets.size();
         _descriptor_pool_info.poolSizeCount = _descriptor_sets.size();
         _descriptor_pool_info.pPoolSizes = pool_sizes;
-
-
-/*
-
-g++ -o app 
-/home/michel0223/Pulpit/Tecma\ Engine/build/app.cpp 
-/home/michel0223/Pulpit/Tecma\ Engine/engine_include/*.cpp 
--I/usr/include/glfw3 
--I/usr/include/vulkan 
--I/home/michel0223/Pulpit/Tecma\ Engine/engine_include 
--L/usr/lib 
--L/usr/lib/x86_64-linux-gnu -lglfw -lGL -lGLU -lvulkan -lX11 -lXrandr -lXi -lm
-
-*/
 
         tecma_engine_status_messenger::vulkan_component_status(_descriptor_pool, vkCreateDescriptorPool(_device->get_device(), &_descriptor_pool_info, nullptr, &_descriptor_pool), VK_OBJECT_TYPE_DESCRIPTOR_POOL, tecma_engine_status_messenger::VK_FUNCTION_MODE_CREATE);
 

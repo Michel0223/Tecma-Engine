@@ -1,12 +1,12 @@
 #ifndef TECMA_ENGINE_BUFFER_HPP
 #define TECMA_ENGINE_BUFFER_HPP
 
-#include "tecma_engine_status_messenger.hpp"
+#include "tecma_engine_core.hpp"
 
-namespace tecma_engine  {
-    class tecma_engine_buffer    {
+namespace __TECMA_ENGINE__  {
+    class __TECMA_ENGINE_BUFFER__    {
         public:
-            tecma_engine_buffer();
+        __TECMA_ENGINE_BUFFER__();
 
             void create_buffer(const VkDevice &_device, const VkPhysicalDevice _physical_device, VkBufferUsageFlags usage, VkDeviceSize init_size, const void* buffer_data, uint32_t present_index, uint32_t graphics_index, std::vector<uint32_t> queue_family_indices);
             void clean_buffer_class(const VkDevice &_device);

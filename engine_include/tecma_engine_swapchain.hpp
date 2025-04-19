@@ -3,7 +3,7 @@
 
 #include "tecma_engine_device.hpp"
 
-namespace tecma_engine  {
+namespace __TECMA_ENGINE__  {
     class tecma_engine_swapchain    {
         public:
             tecma_engine_swapchain(std::unique_ptr<tecma_engine_device> &_device);

@@ -1,6 +1,6 @@
 #include "tecma_engine_swapchain.hpp"
 
-namespace tecma_engine  {
+namespace __TECMA_ENGINE__  {
     tecma_engine_swapchain::tecma_engine_swapchain(std::unique_ptr<tecma_engine_device> &_device)    {
         create_swapchain(_device);
         create_image_views(_device);

@@ -1,13 +1,59 @@
 #ifndef TECMA_ENGINE_DEVICE_HPP
 #define TECMA_ENGINE_DEVICE_HPP
 
-#define ENGINE_NAME "TECMA ENGINE"
-#define APPLICATION_NAME "TECMA APPLICATION"
-#define VK_INSTANCE_LAYERS "VK_LAYER_KHRONOS_validation"
+#include "tecma_engine_core.hpp"
 
-#include "tecma_engine_window.hpp"
+namespace __TECMA_ENGINE__  {
+    class __TECMA_ENGINE_DEVICE__   {
+        public:
+            __TECMA_ENGINE_DEVICE__(__TECMA_ENGINE_DEVICE_PURPOSE_FLAGS__ flags);
+            ~__TECMA_ENGINE_DEVICE__();
 
-namespace tecma_engine  {
+        private:
+            VkDevice __device__;
+            
+            const __TECMA_ENGINE_DEVICE_PURPOSE_FLAGS__ __device_purpose_flags__;
+
+            //VK_QUEUE_GRAPHICS_BIT
+            //VK_QUEUE_COMPUTE_BIT
+            //VK_QUEUE_TRANSFER_BIT
+            //VK_QUEUE_SPARSE_BINDING_BIT
+            //VK_QUEUE_PROTECTED_BIT
+            //VK_QUEUE_VIDEO_DECODE_BIT_KHR
+            //VK_QUEUE_VIDEO_ENCODE_BIT_KHR
+            //VK_QUEUE_OPTICAL_FLOW_BIT_NV
+            //VK_QUEUE_MICROMAP_BUILD_BIT_EXT
+            //VK_QUEUE_ACCELERATION_STRUCTURE_BUILD_BIT_KHR
+
+            std::optional<VkQueue> _graphics_queue;
+            std::optional<VkQueue> _compute_queue;
+            std::optional<VkQueue> _transfer_queue;
+            std::optional<VkQueue> _sparse_binding_queue;
+            std::optional<VkQueue> _protected_queue;
+            std::optional<VkQueue> _video_decode_queue;
+            std::optional<VkQueue> _video_encode_queue;
+            std::optional<VkQueue> _optical_flow_queue;
+            std::optional<VkQueue> _micromap_build_queue;
+            std::optional<VkQueue> _acceleration_structure_build_queue;
+
+            std::optional<uint32_t> _graphics_queue_index;
+            std::optional<uint32_t> _compute_queue_index;
+            std::optional<uint32_t> _transfer_queue_index;
+            std::optional<uint32_t> _sparse_binding_queue_index;
+            std::optional<uint32_t> _protected_queue_index;
+            std::optional<uint32_t> _video_decode_queue_index;
+            std::optional<uint32_t> _video_encode_queue_index;
+            std::optional<uint32_t> _optical_flow_queue_index;
+            std::optional<uint32_t> _micromap_build_queue_index;
+            std::optional<uint32_t> _acceleration_structure_build_queue_index;
+
+    };
+
+};
+
+/* #include "tecma_engine_window.hpp"
+
+namespace __TECMA_ENGINE__  {
     class tecma_engine_device   {
         public:
             tecma_engine_device(GLFWwindow *_window, VkSurfaceFormatKHR requested_format, VkPresentModeKHR requested_present_mode);
@@ -97,6 +143,6 @@ namespace tecma_engine  {
 
     };
 
-};
+}; */
 
 #endif

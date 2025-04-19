@@ -1,6 +1,21 @@
 #include "tecma_engine_device.hpp"
 
-namespace tecma_engine  {
+namespace __TECMA_ENGINE__  {
+    __TECMA_ENGINE_DEVICE__::__TECMA_ENGINE_DEVICE__(__TECMA_ENGINE_DEVICE_PURPOSE_FLAGS__ _flags) : __device_purpose_flags__(_flags)  {
+
+
+    }
+
+    __TECMA_ENGINE_DEVICE__::~__TECMA_ENGINE_DEVICE__ ()    {
+        
+
+    }
+
+};
+
+/*
+
+namespace __TECMA_ENGINE__  {
     tecma_engine_device::tecma_engine_device(GLFWwindow *_window, VkSurfaceFormatKHR requested_format, VkPresentModeKHR requested_present_mode)  {
         create_instance();
         create_surface(_window);
@@ -494,3 +509,5 @@ namespace tecma_engine  {
     }
 
 };
+
+*/

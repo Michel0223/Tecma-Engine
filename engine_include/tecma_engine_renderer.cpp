@@ -1,15 +1,19 @@
 #include "tecma_engine_renderer.hpp"
 
-namespace tecma_engine   {
+namespace __TECMA_ENGINE__   {
     tecma_engine_renderer::tecma_engine_renderer(std::unique_ptr<tecma_engine_window> &_window, std::unique_ptr<tecma_engine_device> &_device, std::unique_ptr<tecma_engine_swapchain> &_swapchain, const std::string &vert_path, const std::string &frag_path)    {
         _pipeline = std::make_unique<tecma_engine_pipeline>(_device, _swapchain, vert_path, frag_path);
         _object = std::make_unique<tecma_engine_object>(_device);
 
         float aspect_ratio = _device->get_capabilities().currentExtent.width / _device->get_capabilities().currentExtent.height; 
 
-        _camera = std::make_unique<tecma_engine_camera>(_pipeline, _device, glm::vec3{5.0f, 0.0f, 5.0f}, glm::vec3{0.0f, 0.0f, 0.0f}, glm::radians(90.0f), 0.001f, 1000.0f, aspect_ratio);
+        _camera = std::make_unique<tecma_engine_camera>(_pipeline, _device, glm::vec3{0.0f, 0.0f, 0.0f}, glm::vec3{0.0f, 0.0f, 0.0f}, glm::radians(90.0f), 0.001f, 1000.0f, aspect_ratio);
 
         create_command_buffers(_device, _swapchain);
+
+        // glfwSetWindowUserPointer(_window->get_window(), &_camera);
+
+        controler = std::make_unique<tecma_engine_program_controler>(_window, _camera);
 
         tecma_engine_status_messenger::tecma_component_status(tecma_engine_status_messenger::TECMA_ENGINE_COMPONENT_CREATED_WITH_SUCCESS, tecma_engine_status_messenger::TECMA_OBJECT_TYPE_RENDERER);
 
@@ -22,7 +26,7 @@ namespace tecma_engine   {
             vkFreeCommandBuffers(_device->get_device(), _device->get_command_pool(), 1, &_commandbuffers[i]);
         _pipeline->clean_pipeline_class(_device);
         _object->clear_object_class(_device);
-        _camera->clean_camera_class(_device);
+        _camera->clean_camera_class();
 
         _pipeline.reset();
         _object.reset();
@@ -39,8 +43,6 @@ namespace tecma_engine   {
                 application_running = false;
            
             draw_frame(_device, _swapchain, _window);
-
-            _camera->rotate_camera_left(_device);
 
         }
 
@@ -128,6 +130,7 @@ namespace tecma_engine   {
             _pipeline->bind_pipeline(_commandbuffers[image_index]);
             _pipeline->push_descriptor_set(_device, _camera->get_camera_buffer().get_buffer(), _commandbuffers[image_index]);
             _object->bind_vertex_buffer(_device, _commandbuffers[image_index]);
+            _object->bind_index_buffer(_device, _commandbuffers[image_index]);
             _object->draw_vertices(_device, _commandbuffers[image_index]);    
         vkCmdEndRenderPass(_commandbuffers[image_index]);
 
@@ -190,6 +193,7 @@ namespace tecma_engine   {
                 _pipeline->bind_pipeline(_commandbuffers[i]);
                 _pipeline->push_descriptor_set(_device, _camera->get_camera_buffer().get_buffer(), _commandbuffers[i]);
                 _object->bind_vertex_buffer(_device, _commandbuffers[i]);
+                _object->bind_index_buffer(_device, _commandbuffers[i]);
                 _object->draw_vertices(_device, _commandbuffers[i]);    
             vkCmdEndRenderPass(_commandbuffers[i]);
 

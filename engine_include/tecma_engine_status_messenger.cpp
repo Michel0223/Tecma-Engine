@@ -1,6 +1,6 @@
 #include "tecma_engine_status_messenger.hpp"
 
-namespace tecma_engine {
+namespace __TECMA_ENGINE__ {
     // sekcja vulkana
 
     namespace tecma_engine_status_messenger {
@@ -19,16 +19,18 @@ namespace tecma_engine {
     }
 
     void tecma_engine_status_messenger::vulkan_component_status(void *vk_pointer, VkResult result, VkObjectType type, VkFunctionMode mode)    {        
-        const char* __MODE__ = recognize_vk_function_mode(mode);
-        const char* __MODE_COLOR__ = get_vk_function_mode_color(mode);
-        const char* __COMPONENT__ = recognize_component_type(type);
-        const char* __VK_COLOR__ = "\033[38;2;156;3;100m\033[48;2;255;255;255m";
-        const char* __COMPONENT_COLOR__ = "\033[38;2;0;155;57m";
-        const char* __VK_RESULT__ = get_vk_result(result);
-        const char* __VK_RESULT_COLOR__ = "\033[38;2;230;230;230m\033[48;2;0;0;0m";
-        const char* __VK_POINTER_COLOR__ = "\033[38;2;119;32;0m\033[48;2;200;200;200m";
+        if(result != VK_SUCCESS)    {
+            const char* __MODE__ = recognize_vk_function_mode(mode);
+            const char* __MODE_COLOR__ = get_vk_function_mode_color(mode);
+            const char* __COMPONENT__ = recognize_component_type(type);
+            const char* __VK_COLOR__ = "\033[38;2;156;3;100m\033[48;2;255;255;255m";
+            const char* __COMPONENT_COLOR__ = "\033[38;2;0;155;57m";
+            const char* __VK_RESULT__ = get_vk_result(result);
+            const char* __VK_RESULT_COLOR__ = "\033[38;2;230;230;230m\033[48;2;0;0;0m";
+            const char* __VK_POINTER_COLOR__ = "\033[38;2;119;32;0m\033[48;2;200;200;200m";
 
-        printf("\033[38;2;0;255;223m[ %s%-11s\033[0m \033[38;2;0;255;223m] \033[38;2;34;42;121m: \033[38;2;0;255;223m[ \033[%sVK%s%-27s\033[1m\033[0m \033[38;2;0;255;223m] \033[38;2;34;42;121m: \033[38;2;0;255;223m[ %s%-53s\033[0m \033[38;2;0;255;223m] \033[38;2;34;42;121m: \033[38;2;0;255;223m[ \033[%s%-27p\033[1m\033[0m \033[38;2;0;255;223m]\033[0m\n", __MODE_COLOR__, __MODE__, __VK_COLOR__, __COMPONENT_COLOR__, __COMPONENT__, __VK_RESULT_COLOR__, __VK_RESULT__, __VK_POINTER_COLOR__, vk_pointer);
+            printf("\033[38;2;0;255;223m[ %s%-11s\033[0m \033[38;2;0;255;223m] \033[38;2;34;42;121m: \033[38;2;0;255;223m[ \033[%sVK%s%-27s\033[1m\033[0m \033[38;2;0;255;223m] \033[38;2;34;42;121m: \033[38;2;0;255;223m[ %s%-53s\033[0m \033[38;2;0;255;223m] \033[38;2;34;42;121m: \033[38;2;0;255;223m[ \033[%s%-27p\033[1m\033[0m \033[38;2;0;255;223m]\033[0m\n", __MODE_COLOR__, __MODE__, __VK_COLOR__, __COMPONENT_COLOR__, __COMPONENT__, __VK_RESULT_COLOR__, __VK_RESULT__, __VK_POINTER_COLOR__, vk_pointer);
+        }
 
     }
 
