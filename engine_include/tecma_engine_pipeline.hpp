@@ -1,6 +1,9 @@
 #ifndef TECMA_ENGINE_PIPELINE_HPP
 #define TECMA_ENGINE_PIPELINE_HPP
 
+
+/*
+
 #include "tecma_engine_shaders.hpp"
 
 namespace __TECMA_ENGINE__   {
@@ -51,6 +54,6 @@ namespace __TECMA_ENGINE__   {
 
     };
 
-};
+};*/
 
 #endif

@@ -1,5 +1,7 @@
 #include "tecma_engine_program_controler.hpp"
 
+/*
+
 namespace __TECMA_ENGINE__  {
   
     tecma_engine_program_controler::tecma_engine_program_controler(std::unique_ptr<tecma_engine_window> &_window)   {
@@ -35,4 +37,4 @@ namespace __TECMA_ENGINE__  {
 
     }
 
-};
+};*/

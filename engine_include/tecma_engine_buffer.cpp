@@ -1,6 +1,6 @@
 #include "tecma_engine_buffer.hpp"
 
-namespace __TECMA_ENGINE__  {
+/*namespace __TECMA_ENGINE__  {
     __TECMA_ENGINE_BUFFER__::tecma_engine_buffer()  {
         tecma_engine_status_messenger::tecma_component_status(tecma_engine_status_messenger::TECMA_ENGINE_COMPONENT_CREATED_WITH_SUCCESS, tecma_engine_status_messenger::TECMA_OBJECT_TYPE_BUFFER);
 
@@ -99,4 +99,4 @@ namespace __TECMA_ENGINE__  {
 
     }
 
-};
+};*/

@@ -1,5 +1,7 @@
 #include "tecma_engine_status_messenger.hpp"
 
+/*
+
 namespace __TECMA_ENGINE__ {
     // sekcja vulkana
 
@@ -218,4 +220,4 @@ namespace __TECMA_ENGINE__ {
 
     }
         
-};
+};*/

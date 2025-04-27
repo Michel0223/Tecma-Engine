@@ -1,5 +1,7 @@
 #include "tecma_engine_shaders.hpp"
 
+/*
+
 namespace __TECMA_ENGINE__   {
     tecma_engine_shaders::tecma_engine_shaders(std::unique_ptr<tecma_engine_device> &_device, const std::string &vert_path, const std::string &frag_path) : path_to_vert_shaders(vert_path), path_to_frag_shaders(frag_path)  {
 
@@ -161,4 +163,4 @@ namespace __TECMA_ENGINE__   {
         
     }
 
-};
+};*/

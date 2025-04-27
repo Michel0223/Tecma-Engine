@@ -1,6 +1,25 @@
 #ifndef TECMA_ENGINE_WINDOW_HPP
 #define TECMA_ENGINE_WINDOW_HPP
 
+#include "tecma_engine_core.hpp"
+
+namespace __TECMA_ENGINE__  {
+    class __TECMA_ENGINE_WINDOW__ {
+        public:
+            __TECMA_ENGINE_WINDOW__(__TECMA_GLFW_WINDOW_PARAMETERS__ __window_components__);
+            ~__TECMA_ENGINE_WINDOW__();
+
+            __TECMA_GLFW_WINDOW_CREATION_COMPONENTS__ &__get_window_components__();
+
+        private:
+            __TECMA_GLFW_WINDOW_CREATION_COMPONENTS__ __dependencies__;
+
+    };
+
+};
+
+/*
+
 //////////////////////////////////////////////////////////////////
 //                                                              //
 // LINUX OS                                                     //
@@ -50,6 +69,6 @@ namespace __TECMA_ENGINE__  {
             
     };
 
-};
+};*/
 
 #endif

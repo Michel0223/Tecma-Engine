@@ -1,6 +1,8 @@
 #ifndef TECMA_ENGINE_OBJECT_HPP
 #define TECMA_ENGINE_OBJECT_HPP
 
+/*
+
 #include "tecma_engine_pipeline.hpp"
 
 namespace __TECMA_ENGINE__   {
@@ -38,5 +40,7 @@ namespace __TECMA_ENGINE__   {
     };
 
 };
+
+*/
 
 #endif

@@ -1,15 +1,17 @@
 #include "tecma_engine_device.hpp"
 
 namespace __TECMA_ENGINE__  {
-    __TECMA_ENGINE_DEVICE__::__TECMA_ENGINE_DEVICE__(__TECMA_ENGINE_DEVICE_PURPOSE_FLAGS__ _flags) : __device_purpose_flags__(_flags)  {
-
-
+    __TECMA_ENGINE_DEVICE__::__TECMA_ENGINE_DEVICE__(__TECMA_VK_DEVICE_PARAMETERS__ _device_parameters)  {
+        __device_components__.__parameters__ = _device_parameters;
+        
     }
 
     __TECMA_ENGINE_DEVICE__::~__TECMA_ENGINE_DEVICE__ ()    {
         
 
     }
+
+    __TECMA_VK_DEVICE_CREATION_COMPONENTS__ &__TECMA_ENGINE_DEVICE__::__get_device_components__() { return __device_components__; }
 
 };
 

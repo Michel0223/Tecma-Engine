@@ -1,6 +1,8 @@
 #ifndef TECMA_ENGINE_SHADERS_HPP
 #define TECMA_ENGINE_SHADERS_HPP
 
+/*
+
 #include <iostream>
 #include <vulkan/vulkan.h>
 #include <vector>
@@ -39,6 +41,6 @@ namespace __TECMA_ENGINE__   {
 
     };
 
-};
+};*/
 
 #endif

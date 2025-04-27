@@ -1,6 +1,25 @@
 #ifndef TECMA_ENGINE_RENDERER_HPP
 #define TECMA_ENGINE_RENDERER_HPP
 
+#include "tecma_engine_core.hpp"
+
+namespace __TECMA_ENGINE__  {
+    class __TECMA_ENGINE_RENDERER__ {
+        public:
+            __TECMA_ENGINE_RENDERER__();
+            
+            __TECMA_VK_RENDERER_CREATION_COMPONENTS__ &__get_renderer_components__();
+
+        private:
+
+            __TECMA_VK_RENDERER_CREATION_COMPONENTS__ __renderer_components__;
+
+    };
+
+};
+
+/*
+
 #include "tecma_engine_program_controler.hpp"
 
 namespace __TECMA_ENGINE__   {
@@ -31,6 +50,6 @@ namespace __TECMA_ENGINE__   {
 
     };
 
-};
+};*/
 
 #endif

@@ -1,6 +1,8 @@
 #ifndef TECMA_ENGINE_CAMERA_HPP
 #define TECMA_ENGINE_CAMERA_HPP
 
+/*
+
 #include "tecma_engine_object.hpp"
 
 namespace __TECMA_ENGINE__  {
@@ -41,6 +43,6 @@ namespace __TECMA_ENGINE__  {
     
     };
 
-};
+};*/
 
 #endif

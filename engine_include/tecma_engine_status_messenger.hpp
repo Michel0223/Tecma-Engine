@@ -1,7 +1,7 @@
 #ifndef TECMA_ENGINE_STATUS_MESSENGER_HPP
 #define TECMA_ENGINE_STATUS_MESSENGER_HPP
 
-
+/*
 
 namespace __TECMA_ENGINE__  {
     namespace tecma_engine_status_messenger {
@@ -64,6 +64,6 @@ namespace __TECMA_ENGINE__  {
 
     };
 
-};
+};*/
 
 #endif

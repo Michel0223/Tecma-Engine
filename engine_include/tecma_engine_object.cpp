@@ -1,5 +1,5 @@
 #include "tecma_engine_object.hpp"
-
+/*
 namespace __TECMA_ENGINE__   {
     tecma_engine_object::tecma_engine_object(std::unique_ptr<tecma_engine_device> &_device)    {
         hello_cube(_device);
@@ -90,3 +90,5 @@ namespace __TECMA_ENGINE__   {
     }
 
 };
+
+*/

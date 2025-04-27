@@ -1,6 +1,22 @@
 #include "tecma_engine_window.hpp"
 
 namespace __TECMA_ENGINE__  {
+    __TECMA_ENGINE_WINDOW__::__TECMA_ENGINE_WINDOW__(__TECMA_GLFW_WINDOW_PARAMETERS__ __window_components__)   {
+        __dependencies__.__parameters__ = __window_components__;
+
+    }
+
+    __TECMA_ENGINE_WINDOW__::~__TECMA_ENGINE_WINDOW__()   {
+
+    }
+
+    __TECMA_GLFW_WINDOW_CREATION_COMPONENTS__ &__TECMA_ENGINE_WINDOW__::__get_window_components__() { return __dependencies__; }
+
+}
+
+/*
+
+namespace __TECMA_ENGINE__  {
     tecma_engine_window::tecma_engine_window(const int &width, const int& height, const char* title) : _width(width), _height(height), _title(title)  {
         create_window();
 
@@ -44,4 +60,4 @@ namespace __TECMA_ENGINE__  {
 
     }
 
-};
+};*/

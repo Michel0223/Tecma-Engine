@@ -3,7 +3,7 @@
 
 #include "tecma_engine_core.hpp"
 
-namespace __TECMA_ENGINE__  {
+/*namespace __TECMA_ENGINE__  {
     class __TECMA_ENGINE_BUFFER__    {
         public:
         __TECMA_ENGINE_BUFFER__();
@@ -27,6 +27,6 @@ namespace __TECMA_ENGINE__  {
 
     };
 
-};
+};*/
 
 #endif

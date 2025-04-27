@@ -1,5 +1,7 @@
 #include "tecma_engine_pipeline.hpp"
 
+/*
+
 namespace __TECMA_ENGINE__   {
     tecma_engine_pipeline::tecma_engine_pipeline(std::unique_ptr<tecma_engine_device> &_device, std::unique_ptr<tecma_engine_swapchain> &_swapchain, const std::string &vert_path, const std::string &frag_path)    {
         _shaders = std::make_unique<tecma_engine_shaders>(_device, vert_path, frag_path);
@@ -286,3 +288,5 @@ namespace __TECMA_ENGINE__   {
     }
 
 };
+
+*/

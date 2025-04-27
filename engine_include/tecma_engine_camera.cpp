@@ -1,5 +1,5 @@
 #include "tecma_engine_camera.hpp"
-
+/*
 namespace __TECMA_ENGINE__  {
     tecma_engine_camera::tecma_engine_camera(std::unique_ptr<tecma_engine_pipeline> &_pipeline, std::unique_ptr<tecma_engine_device> &_device, glm::vec3 camera_position, glm::vec3 camera_rotation, float camera_fov_radians, float camera_near, float camera_far, float aspect_ratio) : device(_device->get_device()), _camera_position(camera_position), _camera_rotation(camera_rotation), _camera_fov_radians(camera_fov_radians), _camera_far(camera_far), _camera_near(camera_near), _camera_aspect_ratio(aspect_ratio)   {
         if(_camera_fov_radians < 0 || _camera_aspect_ratio < 0 || _camera_far <= _camera_near)
@@ -72,4 +72,4 @@ namespace __TECMA_ENGINE__  {
         _camera_uniform_buffer.model = translation * rotation * scale;
     }
 
-};
+};*/

@@ -1,6 +1,18 @@
 #include "tecma_engine_swapchain.hpp"
 
 namespace __TECMA_ENGINE__  {
+    __TECMA_ENGINE_SWAPCHAIN__::__TECMA_ENGINE_SWAPCHAIN__(__TECMA_VK_SWAPCHAIN_PARAMETERS__ _swapchain_parameters) {
+        __swapchain_components__.__parameters__ = _swapchain_parameters;
+
+    }
+
+    __TECMA_VK_SWAPCHAIN_CREATION_COMPONENTS__ &__TECMA_ENGINE_SWAPCHAIN__::__get_swapchain_components__() { return __swapchain_components__; }
+
+}
+
+/*
+
+namespace __TECMA_ENGINE__  {
     tecma_engine_swapchain::tecma_engine_swapchain(std::unique_ptr<tecma_engine_device> &_device)    {
         create_swapchain(_device);
         create_image_views(_device);
@@ -333,8 +345,7 @@ namespace __TECMA_ENGINE__  {
 
         }
 
-    }
-    
+    }    
 
     void tecma_engine_swapchain::create_depth_resources(std::unique_ptr<tecma_engine_device> &_device)  {
         depth_images.resize(swapchain_images.size());
@@ -448,4 +459,4 @@ namespace __TECMA_ENGINE__  {
         return result;
     }
 
-};
+};*/

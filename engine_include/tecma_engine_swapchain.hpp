@@ -1,6 +1,24 @@
 #ifndef TECMA_ENGINE_SWAPCHAIN_HPP
 #define TECMA_ENGINE_SWAPCHAIN_HPP
 
+#include "tecma_engine_core.hpp"
+
+namespace __TECMA_ENGINE__  {
+    class __TECMA_ENGINE_SWAPCHAIN__    {
+        public:
+            __TECMA_ENGINE_SWAPCHAIN__(__TECMA_VK_SWAPCHAIN_PARAMETERS__ _swapchain_parameters);
+
+            __TECMA_VK_SWAPCHAIN_CREATION_COMPONENTS__ &__get_swapchain_components__();
+
+        private:
+            __TECMA_VK_SWAPCHAIN_CREATION_COMPONENTS__ __swapchain_components__;
+
+    };
+
+};
+
+/*
+
 #include "tecma_engine_device.hpp"
 
 namespace __TECMA_ENGINE__  {
@@ -49,6 +67,6 @@ namespace __TECMA_ENGINE__  {
 
     };
 
-}
+}*/
 
 #endif

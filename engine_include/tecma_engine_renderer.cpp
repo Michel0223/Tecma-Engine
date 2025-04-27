@@ -1,5 +1,17 @@
 #include "tecma_engine_renderer.hpp"
 
+namespace __TECMA_ENGINE__  {
+    __TECMA_ENGINE_RENDERER__::__TECMA_ENGINE_RENDERER__() {
+
+
+    }
+
+    __TECMA_VK_RENDERER_CREATION_COMPONENTS__ &__TECMA_ENGINE_RENDERER__::__get_renderer_components__()  { return __renderer_components__; }
+
+};
+
+/*
+
 namespace __TECMA_ENGINE__   {
     tecma_engine_renderer::tecma_engine_renderer(std::unique_ptr<tecma_engine_window> &_window, std::unique_ptr<tecma_engine_device> &_device, std::unique_ptr<tecma_engine_swapchain> &_swapchain, const std::string &vert_path, const std::string &frag_path)    {
         _pipeline = std::make_unique<tecma_engine_pipeline>(_device, _swapchain, vert_path, frag_path);
@@ -149,7 +161,7 @@ namespace __TECMA_ENGINE__   {
         alloc_info.commandPool = _device->get_command_pool();
 
         for(auto &_commandbuffer : _commandbuffers)
-            tecma_engine_status_messenger::vulkan_component_status(_commandbuffer, vkAllocateCommandBuffers(_device->get_device(), &alloc_info, &_commandbuffer), VK_OBJECT_TYPE_COMMAND_BUFFER, tecma_engine_status_messenger::VK_FUNCTION_MODE_ALLOCATE);
+            vkAllocateCommandBuffers(_device->get_device(), &alloc_info, &_commandbuffer), VK_OBJECT_TYPE_COMMAND_BUFFER, tecma_engine_status_messenger::VK_FUNCTION_MODE_ALLOCATE);
                
         for(uint32_t i = 0; i < _commandbuffers.size(); i++) {
             VkCommandBufferBeginInfo _commandbuffer_begin_info{};
@@ -203,4 +215,4 @@ namespace __TECMA_ENGINE__   {
 
     }
 
-};
+};*/
