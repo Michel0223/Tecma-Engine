@@ -1,35 +1,28 @@
 #ifndef TECMA_ENGINE_HPP
 #define TECMA_ENGINE_HPP
 
-#include "tecma_engine_window.hpp"
-#include "tecma_engine_device.hpp"
-#include "tecma_engine_swapchain.hpp"
-#include "tecma_engine_renderer.hpp"
-#include "tecma_engine_pipeline.hpp"
+#include "tecma_window.hpp"
+#include "tecma_device.hpp"
+#include "tecma_swapchain.hpp"
+#include "tecma_pipeline.hpp"
 
-namespace __TECMA_ENGINE__  {
-    class __TECMA__ {
-        public: 
-            __TECMA__(
-                __TECMA_GLFW_WINDOW_PARAMETERS__ _window_parameters,
-                __TECMA_VK_DEVICE_PARAMETERS__ _device_parameters,
-                __TECMA_VK_SWAPCHAIN_PARAMETERS__ _swapchain_parameters
+namespace __TECMA__ {
+    class __TECMA_ENGINE__  {
+        public:
+            __TECMA_ENGINE__(
+                int __Width__, 
+                int __Height__, 
+                const char* __Title__
             );
-
-            ~__TECMA__();
-
-            __TECMA__(const __TECMA__&) = delete;
-            __TECMA__& operator=(const __TECMA__&) = delete;
+            ~__TECMA_ENGINE__();
 
         private:
-            __TECMA_ENGINE_CORE__ __tecma_core__;
 
-            std::vector<std::unique_ptr<__TECMA_ENGINE_DEVICE__>> __devices__;
-            int __device_count__ = 0;
-            std::unique_ptr<__TECMA_ENGINE_WINDOW__> __window__;
-            std::unique_ptr<__TECMA_ENGINE_SWAPCHAIN__> __swapchain__;
-            std::unique_ptr<__TECMA_ENGINE_RENDERER__> __renderer__;
-        
+            std::unique_ptr<__WINDOW__> __window__ = nullptr;
+            std::unique_ptr<__DEVICE__> __device__ = nullptr;
+            std::unique_ptr<__SWAPCHAIN__> __swapchain__ = nullptr;
+            std::unique_ptr<__PIPELINE__> __graphics_pipeline__ = nullptr;
+
     };
 
 };

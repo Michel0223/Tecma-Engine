@@ -3,7 +3,6 @@
     {
       "name": "linux-gcc-x64",
       "includePath": [
-        //"${workspaceFolder}/outside_include",
         "${workspaceFolder}/engine_include",
         "/home/michel0223/Pulpit/vulkan/1.4.309.0/x86_64/include",
         "/usr/include/glm",
@@ -14,7 +13,6 @@
       "cppStandard": "${default}",
       "intelliSenseMode": "linux-gcc-x64",
       "compilerArgs": [
-        //"-I${workspaceFolder}/outside_include",
         "-I${workspaceFolder}/engine_include",
         "-I/home/michel0223/Pulpit/vulkan/1.4.309.0/x86_64/include",
         "-I/usr/include/glm",
