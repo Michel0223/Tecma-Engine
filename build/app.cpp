@@ -1,10 +1,18 @@
 #include "tecma_engine.hpp"
 
-int main(int argc, char** argv)  {
-    const std::string vert_path = "/home/michel0223/Pulpit/Tecma Engine/shaders/vertex";
-    const std::string frag_path = "/home/michel0223/Pulpit/Tecma Engine/shaders/fragment";
+using namespace TecmaEngine;
 
-    __TECMA__::__TECMA_ENGINE__ app(500, 500, "AAAA");
+#define TECMA_APP_MAJOR 1
+#define TECMA_APP_MINOR 0
+#define TECMA_APP_PATCH 0
+#define TECMA_APP_NAME "Tecma App Demo"
 
-    return 0;
+int main()  {
+    Tecma App(
+        TECMA_APP_MAJOR,
+        TECMA_APP_MINOR,
+        TECMA_APP_PATCH,
+        TECMA_APP_NAME
+    );
+
 }

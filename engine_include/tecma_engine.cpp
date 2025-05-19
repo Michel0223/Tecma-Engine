@@ -1,36 +1,75 @@
 #include "tecma_engine.hpp"
 
-namespace __TECMA__ {
-    __TECMA_ENGINE__::__TECMA_ENGINE__(
-        int __Width__, 
-        int __Height__, 
-        const char* __Title__
-    ) {
-        __window__ = std::make_unique<__WINDOW__>(
-            __Width__, 
-            __Height__, 
-            __Title__
-        );
-        __device__ = std::make_unique<__DEVICE__>(
-            __window__->__get_window__()
-        );
-        __swapchain__ = std::make_unique<__SWAPCHAIN__>(
-            __device__->__get_device__(),
-            __device__->__get_swapchain_support__()
-        );
-        __graphics_pipeline__ = std::make_unique<__PIPELINE__>(
-            __device__->__get_device__(),
-            __GRAPHICS__,
-            __device__->__get_swapchain_support__(),
-            __swapchain__->__get_render_pass__()
+namespace TecmaEngine   {
+    Tecma::Tecma(
+        uint32_t AppMajorVersion,
+        uint32_t AppMinorVersion,
+        uint32_t AppPatchVersion,
+        const std::string &AppName
+    )  {
+        Core = std::make_unique<TecmaCore>(
+            AppMajorVersion,
+            AppMinorVersion,
+            AppPatchVersion,
+            AppName
         );
 
-        std::cout << "fizz\n";
+        Window = std::make_unique<TecmaWindow>(
+            Core->GetApplicationInfo().pApplicationName
+        );
+
+        Device = std::make_unique<TecmaDevice>(
+            Window->GetWindow(),
+            Core->GetApplicationInfo(),
+            Core->GetPhysicalDeviceInformations(),    
+            Core->GetInstanceExtensions(),
+            Core->GetDeviceExtensions()
+        );
+
+        Core->InitVulkanDependencies(
+            Device->GetInstance(),
+            Device->GetDevice()
+        );
+
+        Core->InitSwapchainSupport(
+            Device->GetPhysicalDevice(),
+            Device->GetSurface()
+        );
+
+        RenderSystem = std::make_unique<TecmaRenderSystem>(
+            Device->GetDevice(),
+            Device->GetPhysicalDevice(),
+            Device->GetSurface(),
+            Core->GetSwapchainSupport(),
+            Device->GetCommandPool(Device->GetQueueFamilies().GetQueueFamilyIndex(VK_QUEUE_GRAPHICS_BIT)),
+            TecmaRenderSystemThreeDimensional,
+            Core->GetPhysicalDeviceInformations(),
+            Core->GetGraphicsSettings(),
+            Device->GetQueueFamilies().GetQueueFamilyIndices()
+        );
+
+        RenderSystem->BeginFrame(
+            Core->GetSwapchainSupport()
+        );
+
+        RenderSystem->EndFrame();
+
+        std::cout << "Iniciated TecmaEngine class with success" << std::endl;
 
     }
 
-    __TECMA_ENGINE__::~__TECMA_ENGINE__() {
+    Tecma::~Tecma() {
+        RenderSystem->CleanRenderSystemClass(
+            Device->GetDevice()
+        );
+        Device->CleanUpTecmaDevice();
 
+        RenderSystem.release();
+        Device.release();
+        Window.release();
+        Core.release();
+
+        std::cout << "Destroyed TecmaEngine class with success" << std::endl;
 
     }
 
