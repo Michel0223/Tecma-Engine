@@ -382,7 +382,7 @@ namespace TecmaEngine   {
         ImageInfo.tiling = VK_IMAGE_TILING_OPTIMAL;
         ImageInfo.arrayLayers = 1;
         ImageInfo.mipLevels =  static_cast<uint32_t>(std::floor(std::log2(std::max(SwapchainSupport.Capabilities.currentExtent.width, SwapchainSupport.Capabilities.currentExtent.height)))) + 1;
-        ImageInfo.samples = GraphicsSettings.TecmaMsaa;
+        ImageInfo.samples = GraphicsSettings.TecmaSample;
         ImageInfo.queueFamilyIndexCount = static_cast<uint32_t>(Indices.size());
         ImageInfo.pQueueFamilyIndices = Indices.data();
 

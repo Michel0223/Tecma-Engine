@@ -34,6 +34,7 @@
 #include <memory>
 #include <optional>
 #include <unordered_map>
+#include <filesystem>
 
 namespace TecmaEngine   {
 // VkApplicationCreateInfo dependencies lmao
@@ -128,23 +129,73 @@ namespace TecmaEngine   {
     };
 
     struct TecmaGraphicsSettings    {
-        VkSampleCountFlagBits                                                   TecmaMsaa = VK_SAMPLE_COUNT_1_BIT;                                        
-        VkBool32                                                                LogicOpEnaled;                                   
-        VkLogicOp                                                               LogicOp;                                         
-        VkPipelineColorBlendAttachmentState                                     PipelineColorBlendAttachment;
-        float                                                                   BlendConstants[4];
-        VkBool32                                                                DepthTestEnable;
-        VkBool32                                                                DepthWriteEnable;
+        
+        TecmaGraphicsSettings();
+        
+        // Color blend settings section
 
-    };
+        VkBool32                                                                TecmaLogicOpEnaled;                                   
+        VkLogicOp                                                               TecmaLogicOp;                                         
+        VkPipelineColorBlendAttachmentState                                     TecmaPipelineColorBlendAttachment;
+        float                                                                   TecmaBlendConstants[4];
+        VkBool32                                                                TecmaDepthTestEnable;
+        VkBool32                                                                TecmaDepthWriteEnable;
+        
+        // Depth settings section
+        
+        VkCompareOp                                                             TecmaCompareOp;
+        VkBool32                                                                TecmaDepthBoundsTestEnable;
+        VkBool32                                                                TecmaStencilTestEnable;
+        std::optional<VkStencilOpState>                                         TecmaFront;
+        std::optional<VkStencilOpState>                                         TecmaBack;
+        std::optional<float>                                                    TecmaMinDepthBounds;
+        std::optional<float>                                                    TecmaMaxDepthBounds;
+        
+        // Topology settings section
+        
+        VkPrimitiveTopology                                                     TecmaTopology;
+        VkBool32                                                                TecmaPrimitiveRestart;
+        
+        // Multisample settings section
+        
+        VkSampleCountFlagBits                                                   TecmaSample;
+        VkBool32                                                                TecmaSampleShadingEnable;
+        float                                                                   TecmaMinSampleShading;
+        VkSampleMask                                                            TecmaSampleMask;
+        VkBool32                                                                TecmaAlphaToCoverageEnable;
+        VkBool32                                                                TecmaAlphaToOneEnable;
+        
+        // Rasterization settings section
 
-    struct TecmaRenderSystemSupport {
+        VkBool32                                                                TecmaDepthClampEnable;
+        VkBool32                                                                TecmaRasterizerDiscardEnable;
+        VkPolygonMode                                                           TecmaPolygonMode;
+        VkCullModeFlags                                                         TecmaCullMode;
+        VkFrontFace                                                             TecmaFrontFace;
+        VkBool32                                                                TecmaDepthBiasEnable;
+        float                                                                   TecmaDepthBiasConstantFactor;
+        float                                                                   TecmaDepthBiasClamp;
+        float                                                                   TecmaDepthBiasSlopeFactor;
+        float                                                                   TecmaLineWidth;
 
+        // Tessellation settings section
+
+        uint32_t                                                                TecmaPatchControlPoints;
+
+        // Vertex input settings section
+
+        std::vector<VkVertexInputBindingDescription>                            TecmaInputBindings;
+        std::vector<VkVertexInputAttributeDescription>                          TecmaInputAttributes;
+
+        private:
+
+        void                                                                    InitTecmaPipelineColorBlendAttachment();
 
     };
 
     struct TecmaVkPipelineSupport   {
             TecmaVkPipelineSupport(
+                const VkDevice                                                  &Device,
                 const TecmaGraphicsSettings                                     &GraphicsSettings,
                 const VkRenderPass                                              &RenderPass,
                 const VkPhysicalDeviceProperties                                &PhysicalDeviceProperties,
@@ -185,6 +236,10 @@ namespace TecmaEngine   {
             const VkPipelineVertexInputStateCreateInfo                          &GetPipelineVertexInputState() const;
             const VkPipelineViewportStateCreateInfo                             &GetPipelineViewportState() const;
 
+            void CleanVkPipelineSupportStruct(
+                const VkDevice &Device
+            );
+
             void AddPushConstantsRange( 
                 uint32_t                                                        Offset,
                 uint32_t                                                        Size,
@@ -194,6 +249,7 @@ namespace TecmaEngine   {
         private:    
             const VkPhysicalDeviceProperties                                    &DeviceProperties;
             VkDescriptorPool                                                    DescriptorPool;
+            std::vector<VkDescriptorSetLayoutBinding>                           Bindings;
             std::vector<VkDescriptorSetLayout>                                  DescriptorSetsLayouts;
             std::vector<VkDescriptorSet>                                        DescriptorSets;
 
@@ -206,7 +262,7 @@ namespace TecmaEngine   {
             VkPipeline                                                          PipelineHandle;
             std::vector<VkPushConstantRange>                                    PushConstantsRanges;                    // constants we throw to shaders
             std::vector<VkPipelineShaderStageCreateInfo>                        ShaderModules;                          // shaders
-            VkPipelineDynamicStateCreateInfo                                    PipelineDynamicState;                 // dynamic states
+            VkPipelineDynamicStateCreateInfo                                    PipelineDynamicState;                   // dynamic states
 
                                                                                                                         // graphics support 
 
@@ -232,6 +288,7 @@ namespace TecmaEngine   {
             void                                                                CreateDescriptorSetsPool(
                                                                                     const VkDevice &Device
                                                                                 );
+            void                                                                InitBindings();
             void                                                                CreateDescriptorSetsLayouts(
                                                                                     const VkDevice &Device
                                                                                 );
@@ -239,29 +296,31 @@ namespace TecmaEngine   {
                                                                                     const VkDevice &Device    
                                                                                 );
             const std::vector<VkDynamicState>                                   GetDynamicStates();
-            const VkPipelineColorBlendAttachmentState                           InitVkPipelineColorBlendAttachments();
+            void                                                                InitShaders(
+                                                                                    const std::string &PipelineShadersPath
+                                                                                );
             void                                                                InitPipelineColorBlendState(
                                                                                     const TecmaGraphicsSettings &GraphicsSettings
                                                                                 );
             void                                                                InitPipelineDepthStencilState(
                                                                                     const TecmaGraphicsSettings &GraphicsSettings
                                                                                 );
-            void                                                                GetPipelineInputAssemblyState(
+            void                                                                InitPipelineInputAssemblyState(
                                                                                     const TecmaGraphicsSettings &GraphicsSettings
                                                                                 );
-            void                                                                  GetPipelineMultisampleState(
+            void                                                                InitPipelineMultisampleState(
                                                                                     const TecmaGraphicsSettings &GraphicsSettings
                                                                                 );
-            void                                                                GetPipelineRasterizationState(
+            void                                                                InitPipelineRasterizationState(
                                                                                     const TecmaGraphicsSettings &GraphicsSettings
                                                                                 );
-            void                                                                GetPipelineTessellationState(
+            void                                                                InitPipelineTessellationState(
                                                                                     const TecmaGraphicsSettings &GraphicsSettings
                                                                                 );
-            void                                                                GetPipelineVertexInputState(
+            void                                                                InitPipelineVertexInputState(
                                                                                     const TecmaGraphicsSettings &GraphicsSettings
                                                                                 );
-            void                                                                GetPipelineViewportState(
+            void                                                                InitPipelineViewportState(
                                                                                     const TecmaGraphicsSettings &GraphicsSettings
                                                                                 );
 
@@ -289,7 +348,10 @@ namespace TecmaEngine   {
     struct TecmaVertex  {               // single vertex data uv, pos, normal etc.
         glm::vec3                                                               TecmaVertexPosition;
         glm::vec3                                                               TecmaVertexNormal;
-        glm::vec2                                                               TecmaTextureUv;
+        glm::vec2                                                               TecmaVertexTextureUv;
+
+        static const std::vector<VkVertexInputBindingDescription>               InitTecmaInputBindings();            
+        static const std::vector<VkVertexInputAttributeDescription>             InitTecmaInputAttributes();
 
     };
 
@@ -311,32 +373,31 @@ namespace TecmaEngine   {
         public:
             TecmaFileManager();
 
-            void* const &GetFileData(const std::string &FileName) const;
+            void* const                                                         &GetFileData(const std::string &FileName) const;
 
-            const bool DoesFileExist(
-                const std::string &Path
+            const bool                                                          DoesFileExist(
+                                                                                    const std::string &Path
+                                                                                );
+
+            void                                                                CreateFileWithContent(
+                                                                                    const std::string &Directory,
+                                                                                    const std::string &FileName,
+                                                                                    const std::string &FileExtension,
+                                                                                    const void*       FileContent
+                                                                                );
+
+            void                                                                ReadFile(
+                                                                                    const std::string &FilePath
             );
 
-            void CreateEmptyFile(
-                const std::string &Directory,
-                const std::string &FileName,
-                const std::string &FileExtension
-            );
+            void                                                                ReadAllFilesFrom(
+                                                                                    const std::string &FilesDirectory,
+                                                                                    const std::vector<std::string> &FileExtensions
+                                                                                );
 
-            void CreateWithContentFile(
-                const std::string &Directory,
-                const std::string &FileName,
-                const std::string &FileExtension,
-                const void*       FileContent
-            );
+        private:
 
-            void ReadFile(
-
-            );
-
-            private:
-
-            std::vector<std::pair<void*, std::string>>  FileData;
+            std::vector<std::pair<void*, std::string>>                          FileData;
 
     };
 

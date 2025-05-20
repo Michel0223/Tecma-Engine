@@ -10,6 +10,7 @@ namespace TecmaEngine   {
         const std::string &PipelineShaderFilesPath
     )   :
         PipelineSupport(
+            Device,
             GraphicsSettings, 
             RenderPass,
             PhysicalDeviceProperties,
@@ -50,6 +51,16 @@ namespace TecmaEngine   {
             Device,
             PipelineLayout,
             nullptr
+        );
+
+        vkDestroyPipeline(
+            Device,
+            Pipeline,
+            nullptr
+        );
+
+        PipelineSupport.CleanVkPipelineSupportStruct(
+            Device
         );
 
         std::cout << "Destroyed TecmaPipeline class with success." << std::endl;
@@ -131,16 +142,26 @@ namespace TecmaEngine   {
             Info.renderPass = PipelineSupport.GetPipelineRenderPass();
             Info.subpass = PipelineSupport.GetPipelineSubpass();
             Info.pColorBlendState = &PipelineSupport.GetPipelineColorBlendState();
-            
-            /*
-                VkPipelineDepthStencilStateCreateInfo
-                VkPipelineInputAssemblyStateCreateInfo
-                VkPipelineMultisampleStateCreateInfo
-                VkPipelineRasterizationStateCreateInfo
-                VkPipelineTessellationStateCreateInfo
-                VkPipelineVertexInputStateCreateInfo
-                VkPipelineViewportStateCreateInfo
-            */
+            Info.pDepthStencilState = &PipelineSupport.GetPipelineDepthStencilState();
+            Info.pInputAssemblyState = &PipelineSupport.GetPipelineInputAssemblyState();
+            Info.pMultisampleState = &PipelineSupport.GetPipelineMultisampleState();
+            Info.pRasterizationState = &PipelineSupport.GetPipelineRasterizationState();
+            Info.pTessellationState = &PipelineSupport.GetPipelineTessellationState();
+            Info.pVertexInputState = &PipelineSupport.GetPipelineVertexInputState();
+            Info.pViewportState - &PipelineSupport.GetPipelineViewportState();
+
+            if(
+                vkCreateGraphicsPipelines(
+                    Device,
+                    PipelineCache,
+                    1,
+                    &Info,
+                    nullptr,
+                    &Pipeline
+                )
+                !=
+                VK_SUCCESS
+            ) throw std::runtime_error("Failed to create VkPipeline!");
 
         }
         else if(PipelineTypeFlag == TecmaVkComputePipeline) {

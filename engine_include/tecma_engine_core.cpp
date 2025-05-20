@@ -16,23 +16,22 @@ namespace TecmaEngine   {
                 if(strcmp(FileData[i].second.c_str(), FileName.c_str()) == 0)
                     return FileData[i].first;
 
-                std::cout << "TecmaFileManager couldn't find matching file." << std::endl;
-
-                return nullptr;
-
             }
 
         }
+
+        throw std::runtime_error("TecmaFileManager couldn't find matching file.");
         
     }
 
     const bool TecmaFileManager::DoesFileExist(
         const std::string &Path
     )   {
-        if(fopen(Path.c_str(), "r"))
-            return true;
-        else    
+        FILE* file = fopen(Path.c_str(), "r");
+        if(!file)
             return false;
+        
+        return true;
 
     }
 
@@ -254,7 +253,7 @@ namespace TecmaEngine   {
             VkAttachmentDescription{
                 0,
                 TMA_ENGINE_USING_VK_FORMAT,
-                GraphicsSettings.TecmaMsaa,
+                GraphicsSettings.TecmaSample,
                 VK_ATTACHMENT_LOAD_OP_CLEAR,
                 VK_ATTACHMENT_STORE_OP_STORE,
                 VK_ATTACHMENT_LOAD_OP_DONT_CARE,
@@ -265,7 +264,7 @@ namespace TecmaEngine   {
             VkAttachmentDescription{
                 0,
                 TMA_ENGINE_USING_VK_DEPTH_FORMAT,
-                GraphicsSettings.TecmaMsaa,
+                GraphicsSettings.TecmaSample,
                 VK_ATTACHMENT_LOAD_OP_CLEAR,
                 VK_ATTACHMENT_STORE_OP_STORE,
                 VK_ATTACHMENT_LOAD_OP_DONT_CARE,
@@ -306,7 +305,7 @@ namespace TecmaEngine   {
         DepthReference.attachment = 1;
         DepthReference.layout = VK_IMAGE_LAYOUT_DEPTH_STENCIL_ATTACHMENT_OPTIMAL;
 
-        if(GraphicsSettings.TecmaMsaa == VK_SAMPLE_COUNT_1_BIT) {
+        if(GraphicsSettings.TecmaSample == VK_SAMPLE_COUNT_1_BIT) {
             SwapchainSupport.RenderPassSubpassDescriptions = {
                 VkSubpassDescription{
                     0,
@@ -350,6 +349,141 @@ namespace TecmaEngine   {
 
     }
 
+    TecmaGraphicsSettings::TecmaGraphicsSettings()  {
+        InitTecmaPipelineColorBlendAttachment();
+        
+        TecmaInputBindings = TecmaVertex::InitTecmaInputBindings();
+        TecmaInputAttributes = TecmaVertex::InitTecmaInputAttributes();
+
+        TecmaLogicOpEnaled = VK_FALSE;
+        TecmaLogicOp = VK_LOGIC_OP_CLEAR;
+        TecmaBlendConstants[0] = 0.0f;
+        TecmaBlendConstants[1] = 0.0f;
+        TecmaBlendConstants[2] = 0.0f;
+        TecmaBlendConstants[3] = 0.0f;
+        TecmaDepthTestEnable = VK_TRUE;
+        TecmaDepthWriteEnable = VK_TRUE;
+
+        TecmaCompareOp = VK_COMPARE_OP_NEVER;
+        TecmaDepthTestEnable = VK_TRUE;
+        TecmaDepthWriteEnable = VK_TRUE;
+
+        TecmaDepthBoundsTestEnable = VK_FALSE;
+        TecmaStencilTestEnable = VK_FALSE;
+
+        /*
+        TecmaFront
+        TecmaBack
+        TecmaMinDepthBounds
+        TecmaMaxDepthBounds
+        */
+
+        TecmaTopology = VK_PRIMITIVE_TOPOLOGY_POINT_LIST;
+        TecmaPrimitiveRestart = VK_FALSE;
+
+        TecmaSample = VK_SAMPLE_COUNT_1_BIT;
+        TecmaSampleShadingEnable = VK_TRUE;
+        TecmaMinSampleShading = 0.1;
+        TecmaSampleMask = 0;
+        TecmaAlphaToCoverageEnable = VK_FALSE;
+        TecmaAlphaToOneEnable = VK_FALSE;
+
+        TecmaDepthClampEnable = VK_FALSE;
+        TecmaRasterizerDiscardEnable = VK_FALSE;
+        TecmaPolygonMode = VK_POLYGON_MODE_FILL;
+        TecmaCullMode = VK_CULL_MODE_BACK_BIT;
+        TecmaFrontFace = VK_FRONT_FACE_COUNTER_CLOCKWISE;
+        TecmaDepthBiasEnable = VK_TRUE;
+        TecmaDepthBiasConstantFactor = 0.0f;
+        TecmaDepthBiasClamp = 0.0f;
+        TecmaDepthBiasSlopeFactor = 0.0f;
+        TecmaLineWidth = 1.0f;
+
+        TecmaPatchControlPoints = 3;
+
+    }
+
+    void TecmaGraphicsSettings::InitTecmaPipelineColorBlendAttachment() {
+        TecmaPipelineColorBlendAttachment.blendEnable = VK_FALSE;
+        TecmaPipelineColorBlendAttachment.srcColorBlendFactor = VK_BLEND_FACTOR_ONE;   
+        TecmaPipelineColorBlendAttachment.dstColorBlendFactor = VK_BLEND_FACTOR_ZERO;  
+        TecmaPipelineColorBlendAttachment.colorBlendOp = VK_BLEND_OP_ADD;              
+        TecmaPipelineColorBlendAttachment.srcAlphaBlendFactor = VK_BLEND_FACTOR_ONE;   
+        TecmaPipelineColorBlendAttachment.dstAlphaBlendFactor = VK_BLEND_FACTOR_ZERO;  
+        TecmaPipelineColorBlendAttachment.alphaBlendOp = VK_BLEND_OP_ADD;              
+        TecmaPipelineColorBlendAttachment.colorWriteMask =
+            VK_COLOR_COMPONENT_R_BIT |
+            VK_COLOR_COMPONENT_G_BIT |
+            VK_COLOR_COMPONENT_B_BIT |
+            VK_COLOR_COMPONENT_A_BIT;
+
+    }
+
+    const std::vector<VkVertexInputBindingDescription> TecmaVertex::InitTecmaInputBindings() {
+        return {
+            VkVertexInputBindingDescription{
+                0,
+                sizeof(TecmaVertex),
+                VK_VERTEX_INPUT_RATE_VERTEX
+            }
+        };
+
+    }   
+
+    const std::vector<VkVertexInputAttributeDescription> TecmaVertex::InitTecmaInputAttributes() {
+        return {
+            VkVertexInputAttributeDescription{
+                0,
+                0,
+                VK_FORMAT_R32G32B32_SFLOAT,
+                offsetof(TecmaVertex, TecmaVertexPosition)  
+            },
+            VkVertexInputAttributeDescription{
+                0,
+                1,
+                VK_FORMAT_R32G32B32_SFLOAT,
+                offsetof(TecmaVertex, TecmaVertexNormal)  
+              },
+              VkVertexInputAttributeDescription{
+                0,
+                2,
+                VK_FORMAT_R32G32_SFLOAT,
+                offsetof(TecmaVertex, TecmaVertexTextureUv)  
+              },
+
+        };
+
+    }
+
+    void TecmaVkPipelineSupport::CleanVkPipelineSupportStruct(
+        const VkDevice &Device
+    ) {
+        vkDeviceWaitIdle(
+            Device
+        );
+
+        vkFreeDescriptorSets(
+            Device,
+            DescriptorPool,
+            DescriptorSets.size(),
+            DescriptorSets.data()
+        );
+
+        for(auto& DescriptorSetLayout : DescriptorSetsLayouts)
+            vkDestroyDescriptorSetLayout(
+                Device,
+                DescriptorSetLayout,
+                nullptr
+            );
+
+        vkDestroyDescriptorPool(
+            Device,
+            DescriptorPool,
+            nullptr
+        );
+    
+    }
+
     void TecmaVkPipelineSupport::AddPushConstantsRange(
         uint32_t Offset,
         uint32_t Size,
@@ -376,10 +510,17 @@ namespace TecmaEngine   {
         const VkDevice &Device
     ) {
         VkDescriptorPoolCreateInfo Info{};
+        VkDescriptorPoolSize PoolSizes[] = {
+            { VK_DESCRIPTOR_TYPE_UNIFORM_BUFFER, 10 },
+            { VK_DESCRIPTOR_TYPE_COMBINED_IMAGE_SAMPLER, 10 }
+        };
 
         Info.sType = VK_STRUCTURE_TYPE_DESCRIPTOR_POOL_CREATE_INFO;
         Info.pNext = nullptr;
-        Info.flags = 0;
+        Info.flags = VK_DESCRIPTOR_POOL_CREATE_FREE_DESCRIPTOR_SET_BIT;
+        Info.maxSets = 10;
+        Info.poolSizeCount = static_cast<uint32_t>(std::size(PoolSizes));
+        Info.pPoolSizes = PoolSizes;
 
         if(
             vkCreateDescriptorPool(
@@ -392,15 +533,76 @@ namespace TecmaEngine   {
 
     }
 
+    void TecmaVkPipelineSupport::InitBindings() {
+        Bindings = {
+            VkDescriptorSetLayoutBinding{
+                0,
+                VK_DESCRIPTOR_TYPE_UNIFORM_BUFFER,
+                TMA_ENGINE_MAX_FRAMES_IN_FLIGHT,
+                VK_SHADER_STAGE_VERTEX_BIT,
+                nullptr
+            },
+            VkDescriptorSetLayoutBinding{
+                1,
+                VK_DESCRIPTOR_TYPE_COMBINED_IMAGE_SAMPLER,
+                TMA_ENGINE_MAX_FRAMES_IN_FLIGHT,
+                VK_SHADER_STAGE_VERTEX_BIT,
+                nullptr
+            }
+        };
+
+    }
+
     void TecmaVkPipelineSupport::CreateDescriptorSetsLayouts(
         const VkDevice &Device
     ) {
+        DescriptorSetsLayouts.resize(TMA_ENGINE_MAX_FRAMES_IN_FLIGHT);
+
+        InitBindings();
+
+        VkDescriptorSetLayoutCreateInfo Info{};
+
+        Info.sType = VK_STRUCTURE_TYPE_DESCRIPTOR_SET_LAYOUT_CREATE_INFO;
+        Info.pNext = nullptr;
+        Info.flags = 0;
+        Info.bindingCount = static_cast<uint32_t>(Bindings.size());
+        Info.pBindings = Bindings.data();
+
+        for(auto& DescriptorSetLayout : DescriptorSetsLayouts)  
+            if(
+                vkCreateDescriptorSetLayout(
+                    Device,
+                    &Info,
+                    nullptr,
+                    &DescriptorSetLayout
+                )
+                !=
+                VK_SUCCESS
+            ) throw std::runtime_error("Failed to create VkDescriptorSetLayout!");
 
     }
 
     void TecmaVkPipelineSupport::AllocateDescriptorSets(
         const VkDevice &Device
     ) {
+        DescriptorSets.resize(TMA_ENGINE_MAX_FRAMES_IN_FLIGHT);
+
+        VkDescriptorSetAllocateInfo Info{};
+
+        Info.sType = VK_STRUCTURE_TYPE_DESCRIPTOR_SET_ALLOCATE_INFO;
+        Info.pNext = nullptr;
+        Info.descriptorPool = DescriptorPool;
+        Info.descriptorSetCount = static_cast<uint32_t>(DescriptorSets.size());
+        Info.pSetLayouts = DescriptorSetsLayouts.data();
+
+        if(vkAllocateDescriptorSets(
+                Device,
+                &Info,
+                DescriptorSets.data()
+            )
+            !=
+            VK_SUCCESS
+        ) throw std::runtime_error("Failed to allocate VkDescriptorSet!");
 
     }
 
@@ -412,97 +614,218 @@ namespace TecmaEngine   {
 
     }
 
-    const VkPipelineColorBlendAttachmentState TecmaVkPipelineSupport::InitVkPipelineColorBlendAttachments()  {
-        return VkPipelineColorBlendAttachmentState{
-            
-        };
+    void TecmaVkPipelineSupport::InitShaders(
+        const std::string &PipelineShadersPath
+    )  {
+        TecmaCore::FileManager.ReadAllFilesFrom(
+            "",
+            {".vert.spv", ".frag.spv"}
+        );
 
     }
 
     void TecmaVkPipelineSupport::InitPipelineColorBlendState(
         const TecmaGraphicsSettings &GraphicsSettings
-    ) {
+    ) { 
         PipelineColorBlendState = VkPipelineColorBlendStateCreateInfo{
             VK_STRUCTURE_TYPE_PIPELINE_COLOR_WRITE_CREATE_INFO_EXT,
             nullptr,
             0,
-            GraphicsSettings.LogicOpEnaled,
-            GraphicsSettings.LogicOp,
-            sizeof(GraphicsSettings.PipelineColorBlendAttachment) / sizeof(VkPipelineColorBlendAttachmentState),
-            &GraphicsSettings.PipelineColorBlendAttachment,
-            *GraphicsSettings.BlendConstants
+            GraphicsSettings.TecmaLogicOpEnaled,
+            GraphicsSettings.TecmaLogicOp,
+            sizeof(GraphicsSettings.TecmaPipelineColorBlendAttachment) / sizeof(VkPipelineColorBlendAttachmentState),
+            &GraphicsSettings.TecmaPipelineColorBlendAttachment,
+            *GraphicsSettings.TecmaBlendConstants
         };
     }
 
     void TecmaVkPipelineSupport::InitPipelineDepthStencilState(
         const TecmaGraphicsSettings &GraphicsSettings
     ) {
-        PipelineDepthStencilState = VkPipelineDepthStencilStateCreateInfo{
-            VK_STRUCTURE_TYPE_PIPELINE_DEPTH_STENCIL_STATE_CREATE_INFO,
-            nullptr,
-            0,
-            GraphicsSettings.DepthTestEnable,
-            GraphicsSettings.DepthWriteEnable
-        };
+        if(
+            GraphicsSettings.TecmaFront.has_value() &&
+            GraphicsSettings.TecmaBack.has_value() &&
+            GraphicsSettings.TecmaMinDepthBounds.has_value() &&
+            GraphicsSettings.TecmaMaxDepthBounds.has_value() &&
+            GraphicsSettings.TecmaDepthBoundsTestEnable == VK_TRUE &&
+            GraphicsSettings.TecmaStencilTestEnable == VK_TRUE
+        ) {
+            PipelineDepthStencilState = VkPipelineDepthStencilStateCreateInfo{
+                .sType = VK_STRUCTURE_TYPE_PIPELINE_DEPTH_STENCIL_STATE_CREATE_INFO,
+                .pNext = nullptr,
+                .flags = 0,
+                .depthTestEnable = GraphicsSettings.TecmaDepthTestEnable,
+                .depthWriteEnable = GraphicsSettings.TecmaDepthWriteEnable,
+                .depthCompareOp = GraphicsSettings.TecmaCompareOp,
+                .depthBoundsTestEnable = GraphicsSettings.TecmaDepthBoundsTestEnable,
+                .stencilTestEnable = GraphicsSettings.TecmaStencilTestEnable,
+                .front = GraphicsSettings.TecmaFront.value(),
+                .back = GraphicsSettings.TecmaBack.value(),
+                .minDepthBounds = GraphicsSettings.TecmaMinDepthBounds.value(),
+                .maxDepthBounds = GraphicsSettings.TecmaMaxDepthBounds.value()
+            };
+        }
+        else if(
+            !GraphicsSettings.TecmaFront.has_value() &&
+            !GraphicsSettings.TecmaBack.has_value() &&
+            !GraphicsSettings.TecmaMinDepthBounds.has_value() &&
+            !GraphicsSettings.TecmaMaxDepthBounds.has_value() &&
+            GraphicsSettings.TecmaDepthBoundsTestEnable == VK_FALSE &&
+            GraphicsSettings.TecmaStencilTestEnable == VK_FALSE
+        ) {
+            PipelineDepthStencilState = VkPipelineDepthStencilStateCreateInfo{
+                .sType = VK_STRUCTURE_TYPE_PIPELINE_DEPTH_STENCIL_STATE_CREATE_INFO,
+                .pNext = nullptr,
+                .flags = 0,
+                .depthTestEnable = GraphicsSettings.TecmaDepthTestEnable,
+                .depthWriteEnable = GraphicsSettings.TecmaDepthWriteEnable,
+                .depthCompareOp = GraphicsSettings.TecmaCompareOp,
+                .depthBoundsTestEnable = GraphicsSettings.TecmaDepthBoundsTestEnable,
+                .stencilTestEnable = GraphicsSettings.TecmaStencilTestEnable,
+            };
+        }
+        else if(
+            GraphicsSettings.TecmaFront.has_value() &&
+            GraphicsSettings.TecmaBack.has_value() &&
+            !GraphicsSettings.TecmaMinDepthBounds.has_value() &&
+            !GraphicsSettings.TecmaMaxDepthBounds.has_value() &&
+            GraphicsSettings.TecmaDepthBoundsTestEnable == VK_TRUE &&
+            GraphicsSettings.TecmaStencilTestEnable == VK_FALSE
+        ) {
+            PipelineDepthStencilState = VkPipelineDepthStencilStateCreateInfo{
+                .sType = VK_STRUCTURE_TYPE_PIPELINE_DEPTH_STENCIL_STATE_CREATE_INFO,
+                .pNext = nullptr,
+                .flags = 0,
+                .depthTestEnable = GraphicsSettings.TecmaDepthTestEnable,
+                .depthWriteEnable = GraphicsSettings.TecmaDepthWriteEnable,
+                .depthCompareOp = GraphicsSettings.TecmaCompareOp,
+                .depthBoundsTestEnable = GraphicsSettings.TecmaDepthBoundsTestEnable,
+                .stencilTestEnable = GraphicsSettings.TecmaStencilTestEnable,
+                .minDepthBounds = GraphicsSettings.TecmaMinDepthBounds.value(),
+                .maxDepthBounds = GraphicsSettings.TecmaMaxDepthBounds.value()
+            };
+        }
+        else if(
+            !GraphicsSettings.TecmaFront.has_value() &&
+            !GraphicsSettings.TecmaBack.has_value() &&
+            GraphicsSettings.TecmaMinDepthBounds.has_value() &&
+            GraphicsSettings.TecmaMaxDepthBounds.has_value() &&
+            GraphicsSettings.TecmaDepthBoundsTestEnable == VK_FALSE &&
+            GraphicsSettings.TecmaStencilTestEnable == VK_TRUE
+        ) {
+            PipelineDepthStencilState = VkPipelineDepthStencilStateCreateInfo{
+                .sType = VK_STRUCTURE_TYPE_PIPELINE_DEPTH_STENCIL_STATE_CREATE_INFO,
+                .pNext = nullptr,
+                .flags = 0,
+                .depthTestEnable = GraphicsSettings.TecmaDepthTestEnable,
+                .depthWriteEnable = GraphicsSettings.TecmaDepthWriteEnable,
+                .depthCompareOp = GraphicsSettings.TecmaCompareOp,
+                .depthBoundsTestEnable = GraphicsSettings.TecmaDepthBoundsTestEnable,
+                .stencilTestEnable = GraphicsSettings.TecmaStencilTestEnable,
+                .front = GraphicsSettings.TecmaFront.value(),
+                .back = GraphicsSettings.TecmaBack.value()
+            };
+        }
+        else 
+            throw std::runtime_error("PipelineDepthStencilState is not set properly!");
 
     }
 
-    void TecmaVkPipelineSupport::GetPipelineInputAssemblyState(
+    void TecmaVkPipelineSupport::InitPipelineInputAssemblyState(
         const TecmaGraphicsSettings &GraphicsSettings
     ) {
         PipelineInputAssemblyState = VkPipelineInputAssemblyStateCreateInfo{
-
+            VK_STRUCTURE_TYPE_PIPELINE_INPUT_ASSEMBLY_STATE_CREATE_INFO,
+            nullptr,
+            0,
+            GraphicsSettings.TecmaTopology,
+            GraphicsSettings.TecmaPrimitiveRestart
         };
 
     }
 
-    void TecmaVkPipelineSupport::GetPipelineMultisampleState(
+    void TecmaVkPipelineSupport::InitPipelineMultisampleState(
         const TecmaGraphicsSettings &GraphicsSettings
     ) {
         PipelineMultisampleState = VkPipelineMultisampleStateCreateInfo{
-
+            VK_STRUCTURE_TYPE_PIPELINE_MULTISAMPLE_STATE_CREATE_INFO,
+            nullptr,
+            0,
+            GraphicsSettings.TecmaSample,
+            GraphicsSettings.TecmaSampleShadingEnable,
+            GraphicsSettings.TecmaMinSampleShading,
+            &GraphicsSettings.TecmaSampleMask,
+            GraphicsSettings.TecmaAlphaToCoverageEnable,
+            GraphicsSettings.TecmaAlphaToOneEnable
         };
 
     }
 
-    void TecmaVkPipelineSupport::GetPipelineRasterizationState(
+    void TecmaVkPipelineSupport::InitPipelineRasterizationState(
         const TecmaGraphicsSettings &GraphicsSettings
     ) {
         PipelineRasterizationState = VkPipelineRasterizationStateCreateInfo{
-
+            VK_STRUCTURE_TYPE_PIPELINE_RASTERIZATION_STATE_CREATE_INFO,
+            nullptr,
+            0,
+            GraphicsSettings.TecmaDepthClampEnable,
+            GraphicsSettings.TecmaRasterizerDiscardEnable,
+            GraphicsSettings.TecmaPolygonMode,
+            GraphicsSettings.TecmaCullMode,
+            GraphicsSettings.TecmaFrontFace,
+            GraphicsSettings.TecmaDepthBiasEnable,
+            GraphicsSettings.TecmaDepthBiasConstantFactor,
+            GraphicsSettings.TecmaDepthBiasClamp,
+            GraphicsSettings.TecmaDepthBiasSlopeFactor,
+            GraphicsSettings.TecmaLineWidth
         };
 
     }
 
-    void TecmaVkPipelineSupport::GetPipelineTessellationState(
+    void TecmaVkPipelineSupport::InitPipelineTessellationState(
         const TecmaGraphicsSettings &GraphicsSettings
     ) {
         PipelineTessellationState = VkPipelineTessellationStateCreateInfo{
-
+            VK_STRUCTURE_TYPE_PIPELINE_TESSELLATION_STATE_CREATE_INFO,
+            nullptr,
+            0,
+            GraphicsSettings.TecmaPatchControlPoints
         };
 
     }
 
-    void TecmaVkPipelineSupport::GetPipelineVertexInputState(
+    void TecmaVkPipelineSupport::InitPipelineVertexInputState(
         const TecmaGraphicsSettings &GraphicsSettings
     ) {
+        
         PipelineVertexInputState = VkPipelineVertexInputStateCreateInfo{
-
+            VK_STRUCTURE_TYPE_PIPELINE_VERTEX_INPUT_STATE_CREATE_INFO,
+            nullptr,
+            0,
+            static_cast<uint32_t>(GraphicsSettings.TecmaInputBindings.size()),
+            GraphicsSettings.TecmaInputBindings.data(),
+            static_cast<uint32_t>(GraphicsSettings.TecmaInputAttributes.size()),
+            GraphicsSettings.TecmaInputAttributes.data()
         };
 
     }
 
-    void TecmaVkPipelineSupport::GetPipelineViewportState(
+    void TecmaVkPipelineSupport::InitPipelineViewportState(
         const TecmaGraphicsSettings &GraphicsSettings
     ) {
         PipelineViewportState = VkPipelineViewportStateCreateInfo{
-
+            .sType = VK_STRUCTURE_TYPE_PIPELINE_VIEWPORT_STATE_CREATE_INFO,
+            .pNext = nullptr,
+            .flags = 0,
+            .viewportCount = 1,
+            .scissorCount = 1,
         };
 
     }
 
 
     TecmaVkPipelineSupport::TecmaVkPipelineSupport(
+        const VkDevice &Device,
         const TecmaGraphicsSettings &GraphicsSettings,
         const VkRenderPass &RenderPass,
         const VkPhysicalDeviceProperties &PhysicalDeviceProperties,
@@ -511,6 +834,16 @@ namespace TecmaEngine   {
     )   :
         DeviceProperties(PhysicalDeviceProperties)
     {
+        CreateDescriptorSetsPool(
+            Device
+        );
+        CreateDescriptorSetsLayouts(
+            Device
+        );
+        AllocateDescriptorSets(
+            Device
+        );
+
         if(PipelineTypeFlag == TecmaVkGraphicsPipeline) {
             PipelineStructureType = VK_STRUCTURE_TYPE_GRAPHICS_PIPELINE_CREATE_INFO;
             PipelinePointerNext = nullptr;
@@ -532,30 +865,31 @@ namespace TecmaEngine   {
 
             PipelineRenderPass = std::cref(RenderPass);
             PipelineSubpass = 0;
+
             InitPipelineColorBlendState(
                 GraphicsSettings
             );
-            /*PipelineDepthStencilState = InitPipelineDepthStencilState(
+            InitPipelineDepthStencilState(
                 GraphicsSettings
             );
-            PipelineInputAssemblyState = InitPipelineInputAssemblyState(
+            InitPipelineInputAssemblyState(
                 GraphicsSettings
             );
-            PipelineMultisampleState = InitPipelineMultisampleState(
+            InitPipelineMultisampleState(
                 GraphicsSettings
             );
-            PipelineRasterizationState = InitPipelineRasterizationState(
+            InitPipelineRasterizationState(
                 GraphicsSettings
             );
-            PipelineTessellationState = InitPipelineTessellationState(
+            InitPipelineTessellationState(
                 GraphicsSettings
             );
-            PipelineVertexInputState = InitPipelineVertexInputState(
+            InitPipelineVertexInputState(
                 GraphicsSettings
             );
-            PipelineViewportState = InitPipelineViewportState(
+            InitPipelineViewportState(
                 GraphicsSettings
-            );*/
+            );
             
             DescriptorSetsLayouts;               
             ShaderModules;             
