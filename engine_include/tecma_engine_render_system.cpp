@@ -10,9 +10,10 @@ namespace TecmaEngine   {
         const TecmaRenderSystemTypeFlags RenderSystemTypeFlags,
         const TecmaVkPhysicalDeviceInformations &PhysicalDeviceInformations,
         const TecmaGraphicsSettings &GraphicsSettings,
-        const std::vector<uint32_t> &Indices
-    ) :
-        Swapchain(
+        const std::vector<uint32_t> &Indices,
+        const std::string &MainPipelineShadersPath
+    )   {
+        Swapchain = std::make_unique<TecmaSwapchain>(
             Device,
             PhysicalDevice,
             Surface,
@@ -20,17 +21,28 @@ namespace TecmaEngine   {
             GraphicsSettings,
             PhysicalDeviceInformations.PhysicalDeviceMemoryProperties,
             Indices
-        ),
-        MainPipeline
-            (
-                Device,
-                Swapchain.GetRenderPass(),
-                GraphicsSettings,
-                PhysicalDeviceInformations.PhysicalDeviceProperties,
-                TecmaVkGraphicsPipeline,
-                MainPipelineShadersPath
-            )
-    {
+        );
+
+        MainPipeline = std::make_unique<TecmaPipeline>(
+            Device,
+            Swapchain->GetRenderPass(),
+            GraphicsSettings,
+            PhysicalDeviceInformations.PhysicalDeviceProperties,
+            TecmaVkGraphicsPipeline,
+            MainPipelineShadersPath
+        );
+
+        CurrentViewport.x = 0.0f;
+        CurrentViewport.y = 0.0f;
+        CurrentViewport.width = static_cast<uint32_t>(SwapchainSupport.Capabilities.currentExtent.width);
+        CurrentViewport.height = static_cast<uint32_t>(SwapchainSupport.Capabilities.currentExtent.height);
+        CurrentViewport.minDepth = 0.0f;
+        CurrentViewport.maxDepth = 1.0f;
+
+        CurrentScissor.offset = {0, 0};
+        CurrentScissor.extent.width = static_cast<uint32_t>(SwapchainSupport.Capabilities.currentExtent.width);
+        CurrentScissor.extent.height = static_cast<uint32_t>(SwapchainSupport.Capabilities.currentExtent.height);
+
         AllocateCommandbuffers(
             Device,
             MainGraphicsCommandPool,
@@ -45,11 +57,11 @@ namespace TecmaEngine   {
         const VkDevice &Device
     )   {
 
-        Swapchain.CleanUpTecmaSwapchain(
+        Swapchain->CleanTecmaSwapchainClass(
             Device
         );
 
-        MainPipeline.CleanTecmaPipeline(
+        MainPipeline->CleanTecmaPipeline(
             Device
         );
 
@@ -84,7 +96,33 @@ namespace TecmaEngine   {
 
     }
 
+    void TecmaRenderSystem::RenderFrame(
+        const VkDevice &Device,
+        const VkQueue &BaseRenderQueue,
+        const TecmaVkSwapchainSupport &SwapchainSupport
+    )   {
+        for(int i = 0; i < TMA_ENGINE_MAX_FRAMES_IN_FLIGHT; i++)    {
+            Swapchain->AcquireNextSwaochainImage(
+                Device,
+                CurrentFrameIndex
+            );
+
+            BeginFrame(
+                Device,
+                SwapchainSupport
+            );
+
+            EndFrame(
+                Device,
+                BaseRenderQueue
+            );
+
+        }
+
+    }
+
     void TecmaRenderSystem::BeginFrame(
+        const VkDevice &Device,
         const TecmaVkSwapchainSupport           &SwapchainSupport
     )    {  
         VkCommandBufferInheritanceInfo          InheritanceInfo{};
@@ -96,8 +134,8 @@ namespace TecmaEngine   {
         InheritanceInfo.pNext                   = nullptr;
         InheritanceInfo.subpass                 = 0;
         InheritanceInfo.pipelineStatistics      = 0;
-        InheritanceInfo.framebuffer             = Swapchain.GetFramebuffers()[CurrentFrameIndex];
-        InheritanceInfo.renderPass              = Swapchain.GetRenderPass();
+        InheritanceInfo.framebuffer             = Swapchain->GetFramebuffers()[CurrentFrameIndex];
+        InheritanceInfo.renderPass              = Swapchain->GetRenderPass();
         InheritanceInfo.occlusionQueryEnable    = VK_FALSE;
         InheritanceInfo.queryFlags              = 0;
 
@@ -120,8 +158,8 @@ namespace TecmaEngine   {
 
         RenderPassBeginInfo.sType               = VK_STRUCTURE_TYPE_RENDER_PASS_BEGIN_INFO;
         RenderPassBeginInfo.pNext               = nullptr;
-        RenderPassBeginInfo.renderPass          = Swapchain.GetRenderPass();
-        RenderPassBeginInfo.framebuffer         = Swapchain.GetFramebuffers()[CurrentFrameIndex];
+        RenderPassBeginInfo.renderPass          = Swapchain->GetRenderPass();
+        RenderPassBeginInfo.framebuffer         = Swapchain->GetFramebuffers()[CurrentFrameIndex];
         RenderPassBeginInfo.renderArea.offset.x = 0;
         RenderPassBeginInfo.renderArea.offset.y = 0;
         RenderPassBeginInfo.renderArea.extent   = SwapchainSupport.Capabilities.currentExtent;
@@ -134,10 +172,23 @@ namespace TecmaEngine   {
             VK_SUBPASS_CONTENTS_INLINE
         );
 
-    }
+            vkCmdBindPipeline(
+                Commandbuffers[CurrentFrameIndex],
+                VK_PIPELINE_BIND_POINT_GRAPHICS,
+                MainPipeline->GetPipeline()
+            );
 
-    void TecmaRenderSystem::EndFrame()    {
+            vkCmdSetViewport(Commandbuffers[CurrentFrameIndex], 0, 1, &CurrentViewport);
+            vkCmdSetScissor(Commandbuffers[CurrentFrameIndex], 0, 1, &CurrentScissor);
+
+            vkCmdDraw(Commandbuffers[CurrentFrameIndex], 3, 1, 0, 0);
+
         vkCmdEndRenderPass(
+            Commandbuffers[CurrentFrameIndex]
+        );
+
+        Swapchain->PipelineBarrier(
+            Device,
             Commandbuffers[CurrentFrameIndex]
         );
         
@@ -145,23 +196,26 @@ namespace TecmaEngine   {
             Commandbuffers[CurrentFrameIndex]
         );
 
-        CurrentFrameIndex = (CurrentFrameIndex + 1) % TMA_ENGINE_MAX_FRAMES_IN_FLIGHT;
-
     }
 
-    void TecmaRenderSystem::SubmitCommandbuffers(
+    void TecmaRenderSystem::EndFrame(
         const VkDevice &Device,
         const VkQueue &Queue
-    )   {
-        VkSubmitInfo Info{};
-        VkPipelineStageFlags WaitStages[] = { VK_PIPELINE_STAGE_COLOR_ATTACHMENT_OUTPUT_BIT };
+    )    {
+        Swapchain->SubmitCommandbuffer(
+            Device,
+            Queue,
+            Commandbuffers[CurrentFrameIndex],
+            CurrentFrameIndex
+        );
 
-        Info.sType = VK_STRUCTURE_TYPE_SUBMIT_INFO;
-        Info.pNext = nullptr;
-        Info.commandBufferCount = static_cast<uint32_t>(Commandbuffers.size());
-        Info.pCommandBuffers = Commandbuffers.data();
+        Swapchain->PresentQueue(
+            Device,
+            Queue,
+            CurrentFrameIndex
+        );
 
-        Info.pWaitDstStageMask = WaitStages;
+        CurrentFrameIndex = (CurrentFrameIndex + 1) % TMA_ENGINE_MAX_FRAMES_IN_FLIGHT;
 
     }
 

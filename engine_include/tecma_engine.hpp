@@ -17,12 +17,16 @@ namespace TecmaEngine   {
 
             ~Tecma();
 
+            void RunApplication();
+
         private:
 
             std::unique_ptr<TecmaCore> Core = nullptr;
             std::unique_ptr<TecmaWindow> Window = nullptr;
             std::unique_ptr<TecmaDevice> Device = nullptr;
             std::unique_ptr<TecmaRenderSystem> RenderSystem = nullptr;
+
+            bool TecmaEngineRunning = true;
 
     };
 

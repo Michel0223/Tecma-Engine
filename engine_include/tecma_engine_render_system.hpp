@@ -16,35 +16,49 @@ namespace TecmaEngine   {
                 const TecmaRenderSystemTypeFlags RenderSystemTypeFlags,
                 const TecmaVkPhysicalDeviceInformations &PhysicalDeviceInformations,
                 const TecmaGraphicsSettings &GraphicsSettings,
-                const std::vector<uint32_t> &Indices
+                const std::vector<uint32_t> &Indices,
+                const std::string &MainPipelineShadersPath
             );
 
             void CleanRenderSystemClass(
                 const VkDevice &Device
             );
 
-            void BeginFrame(
+            void RenderFrame(
+                const VkDevice &Device,
+                const VkQueue &BaseRenderQueue,
                 const TecmaVkSwapchainSupport &SwapchainSupport
             );
-
-            void EndFrame();
 
         private:
             std::vector<VkCommandBuffer> Commandbuffers;
 
-            TecmaPipeline MainPipeline;
-            TecmaSwapchain Swapchain;
-
-            const std::string MainPipelineShadersPath;
+            std::unique_ptr<TecmaSwapchain> Swapchain = nullptr;
+            std::unique_ptr<TecmaPipeline> MainPipeline = nullptr;
 
             uint32_t CurrentFrameIndex;
+
+            VkViewport CurrentViewport;
+            VkRect2D CurrentScissor;
 
             void AllocateCommandbuffers(
                 const VkDevice &Device,
                 const VkCommandPool &CommandPool,
                 const TecmaVkSwapchainSupport &SwapchainSupport
             );
-            void SubmitCommandbuffers(
+            void SubmitCommandbuffer(
+                const VkDevice &Device,
+                const VkQueue &Queue,
+                const VkCommandBuffer &Commandbuffer,
+                const uint32_t &CurrentFrameIndex
+            );
+
+            void BeginFrame(
+                const VkDevice &Device,
+                const TecmaVkSwapchainSupport &SwapchainSupport
+            );
+
+            void EndFrame(
                 const VkDevice &Device,
                 const VkQueue &Queue
             );

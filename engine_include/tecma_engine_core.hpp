@@ -78,6 +78,11 @@ namespace TecmaEngine   {
 #define TMA_ENGINE_VIDEO_DECODE_QUEUE_FAMILIES                                  VK_QUEUE_TRANSFER_BIT | VK_QUEUE_SPARSE_BINDING_BIT | VK_QUEUE_VIDEO_DECODE_BIT_KHR
 #define TMA_ENGINE_VIDEO_ENCODE_QUEUE_FAMILIES                                  VK_QUEUE_TRANSFER_BIT | VK_QUEUE_SPARSE_BINDING_BIT | VK_QUEUE_VIDEO_ENCODE_BIT_KHR
 
+#define TMA_ENGINE_GLSL_VERT_SPV_EXT ".vert.spv"
+#define TMA_ENGINE_GLSL_FRAG_SPV_EXT ".frag.spv"
+#define TMA_ENGINE_GLSL_COMP_SPV_EXT ".comp.spv"
+
+#define TMA_ENGINE_GRAPHICS_QUEUE_BASE_RENDER_INDEX 0
 
 // storage structs type of shit
 
@@ -110,6 +115,11 @@ namespace TecmaEngine   {
                                                                                 ) const;
 
             std::vector<uint32_t>                                               GetQueueFamilyIndices() const;
+
+            const VkQueue                                                       &GetQueue(
+                                                                                    const VkQueueFlags QueueFamilyType, 
+                                                                                    const uint32_t QueueIndex
+                                                                                ) const;
 
             std::vector<VkDeviceQueueCreateInfo>                                QueueFamiliesCreateInfos;
             std::vector<std::pair<uint32_t, VkQueueFlags>>                      QueueFamiliesIndices;
@@ -197,10 +207,8 @@ namespace TecmaEngine   {
             TecmaVkPipelineSupport(
                 const VkDevice                                                  &Device,
                 const TecmaGraphicsSettings                                     &GraphicsSettings,
-                const VkRenderPass                                              &RenderPass,
                 const VkPhysicalDeviceProperties                                &PhysicalDeviceProperties,
-                const TecmaVkPipelineTypeFlags                                  PipelineTypeFlag,
-                const std::string                                               &PipelineShaderFilesPath 
+                const TecmaVkPipelineTypeFlags                                  PipelineTypeFlag
             );
 
             // global getters
@@ -212,7 +220,6 @@ namespace TecmaEngine   {
             const VkPipeline                                                    &GetPipelineHandle() const;
             const std::vector<VkPushConstantRange>                              &GetPushConstantsRanges() const;                   
             const std::vector<VkDescriptorSetLayout>                            &GetDescriptorSetsLayouts() const;               
-            const std::vector<VkPipelineShaderStageCreateInfo>                  &GetShaderModules() const;             
             const VkPipelineDynamicStateCreateInfo                              &GetPipelineDynamicState() const;
             
             // raytracing getters
@@ -225,7 +232,6 @@ namespace TecmaEngine   {
             
             // graphics getters 
             
-            const VkRenderPass                                                  &GetPipelineRenderPass() const;
             const uint32_t                                                      &GetPipelineSubpass() const;
             const VkPipelineColorBlendStateCreateInfo                           &GetPipelineColorBlendState() const;
             const VkPipelineDepthStencilStateCreateInfo                         &GetPipelineDepthStencilState() const;
@@ -261,12 +267,10 @@ namespace TecmaEngine   {
             int32_t                                                             PipelineBaseIndex;
             VkPipeline                                                          PipelineHandle;
             std::vector<VkPushConstantRange>                                    PushConstantsRanges;                    // constants we throw to shaders
-            std::vector<VkPipelineShaderStageCreateInfo>                        ShaderModules;                          // shaders
             VkPipelineDynamicStateCreateInfo                                    PipelineDynamicState;                   // dynamic states
 
                                                                                                                         // graphics support 
 
-            std::optional<std::reference_wrapper<const VkRenderPass>>           PipelineRenderPass;
             std::optional<uint32_t>                                             PipelineSubpass;
             std::optional<VkPipelineColorBlendStateCreateInfo>                  PipelineColorBlendState;
             std::optional<VkPipelineDepthStencilStateCreateInfo>                PipelineDepthStencilState;
@@ -331,6 +335,10 @@ namespace TecmaEngine   {
         glm::mat4                                                               TecmaCameraViewMatrix;
         glm::mat4                                                               TecmaCameraProjectionMatrix;
 
+        void                                                                    UpdateCameraViewMatrix();
+        void                                                                    UpdateCameraProjectionMatrix();
+        void                                                                    UpdateCameraModelMatrix();
+
     };
 
     struct TecmaCameraSettings  {       // camera settings
@@ -369,41 +377,7 @@ namespace TecmaEngine   {
 
     extern PFN_vkCreateRayTracingPipelinesKHR                                   vkCreateRayTracingPipelinesKHR; 
 
-    class TecmaFileManager  {
-        public:
-            TecmaFileManager();
-
-            void* const                                                         &GetFileData(const std::string &FileName) const;
-
-            const bool                                                          DoesFileExist(
-                                                                                    const std::string &Path
-                                                                                );
-
-            void                                                                CreateFileWithContent(
-                                                                                    const std::string &Directory,
-                                                                                    const std::string &FileName,
-                                                                                    const std::string &FileExtension,
-                                                                                    const void*       FileContent
-                                                                                );
-
-            void                                                                ReadFile(
-                                                                                    const std::string &FilePath
-            );
-
-            void                                                                ReadAllFilesFrom(
-                                                                                    const std::string &FilesDirectory,
-                                                                                    const std::vector<std::string> &FileExtensions
-                                                                                );
-
-        private:
-
-            std::vector<std::pair<void*, std::string>>                          FileData;
-
-    };
-
-    class TecmaCore :
-        TecmaFileManager
-    {
+    class TecmaCore {
         public:
             TecmaCore(
                 uint32_t                                                        AppMajorVersion,
@@ -430,8 +404,6 @@ namespace TecmaEngine   {
                 const VkInstance                                                &Instance,
                 const VkDevice                                                  &Device
             );
-
-            static TecmaFileManager                                                    FileManager;
 
         private:
             VkApplicationInfo                                                   AppInfo;

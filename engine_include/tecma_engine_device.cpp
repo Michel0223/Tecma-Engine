@@ -343,7 +343,7 @@ namespace TecmaEngine   {
 
         Info.sType = VK_STRUCTURE_TYPE_COMMAND_POOL_CREATE_INFO;
         Info.pNext = nullptr;
-        Info.flags = 0;
+        Info.flags = VK_COMMAND_POOL_CREATE_RESET_COMMAND_BUFFER_BIT;
 
         for(int i = 0; i < CommandPools.size(); i++)   {
             Info.queueFamilyIndex = QueueFamilies.QueueFamiliesIndices[i].first;

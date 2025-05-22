@@ -15,4 +15,6 @@ int main()  {
         TECMA_APP_NAME
     );
 
+    App.RunApplication();
+
 }

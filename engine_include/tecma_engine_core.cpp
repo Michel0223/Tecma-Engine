@@ -1,40 +1,6 @@
 #include "tecma_engine_core.hpp"
 
 namespace TecmaEngine   {
-    TecmaFileManager::TecmaFileManager()    {
-        std::cout << "Created TecmaFileManager class with success" << std::endl;
-
-    }
-
-    void* const &TecmaFileManager::GetFileData(
-        const std::string &FileName
-    ) const  { 
-        if(FileData.size() == 0)
-            std::cout << "TecmaFileManager has no files yet!" << std::endl;
-        else    {
-            for(int i = 0; i < FileData.size(); i++)    {
-                if(strcmp(FileData[i].second.c_str(), FileName.c_str()) == 0)
-                    return FileData[i].first;
-
-            }
-
-        }
-
-        throw std::runtime_error("TecmaFileManager couldn't find matching file.");
-        
-    }
-
-    const bool TecmaFileManager::DoesFileExist(
-        const std::string &Path
-    )   {
-        FILE* file = fopen(Path.c_str(), "r");
-        if(!file)
-            return false;
-        
-        return true;
-
-    }
-
     TecmaCore::TecmaCore(
         uint32_t AppMajorVersion,
         uint32_t AppMinorVersion,
@@ -378,12 +344,12 @@ namespace TecmaEngine   {
         TecmaMaxDepthBounds
         */
 
-        TecmaTopology = VK_PRIMITIVE_TOPOLOGY_POINT_LIST;
+        TecmaTopology = VK_PRIMITIVE_TOPOLOGY_TRIANGLE_LIST;
         TecmaPrimitiveRestart = VK_FALSE;
 
         TecmaSample = VK_SAMPLE_COUNT_1_BIT;
         TecmaSampleShadingEnable = VK_TRUE;
-        TecmaMinSampleShading = 0.1;
+        TecmaMinSampleShading = 0.1f;
         TecmaSampleMask = 0;
         TecmaAlphaToCoverageEnable = VK_FALSE;
         TecmaAlphaToOneEnable = VK_FALSE;
@@ -439,14 +405,14 @@ namespace TecmaEngine   {
                 offsetof(TecmaVertex, TecmaVertexPosition)  
             },
             VkVertexInputAttributeDescription{
-                0,
                 1,
+                0,
                 VK_FORMAT_R32G32B32_SFLOAT,
                 offsetof(TecmaVertex, TecmaVertexNormal)  
               },
               VkVertexInputAttributeDescription{
-                0,
                 2,
+                0,
                 VK_FORMAT_R32G32_SFLOAT,
                 offsetof(TecmaVertex, TecmaVertexTextureUv)  
               },
@@ -614,21 +580,11 @@ namespace TecmaEngine   {
 
     }
 
-    void TecmaVkPipelineSupport::InitShaders(
-        const std::string &PipelineShadersPath
-    )  {
-        TecmaCore::FileManager.ReadAllFilesFrom(
-            "",
-            {".vert.spv", ".frag.spv"}
-        );
-
-    }
-
     void TecmaVkPipelineSupport::InitPipelineColorBlendState(
         const TecmaGraphicsSettings &GraphicsSettings
     ) { 
         PipelineColorBlendState = VkPipelineColorBlendStateCreateInfo{
-            VK_STRUCTURE_TYPE_PIPELINE_COLOR_WRITE_CREATE_INFO_EXT,
+            VK_STRUCTURE_TYPE_PIPELINE_COLOR_BLEND_STATE_CREATE_INFO,
             nullptr,
             0,
             GraphicsSettings.TecmaLogicOpEnaled,
@@ -827,10 +783,8 @@ namespace TecmaEngine   {
     TecmaVkPipelineSupport::TecmaVkPipelineSupport(
         const VkDevice &Device,
         const TecmaGraphicsSettings &GraphicsSettings,
-        const VkRenderPass &RenderPass,
         const VkPhysicalDeviceProperties &PhysicalDeviceProperties,
-        const TecmaVkPipelineTypeFlags PipelineTypeFlag,
-        const std::string &PipelineShaderFilesPath
+        const TecmaVkPipelineTypeFlags PipelineTypeFlag
     )   :
         DeviceProperties(PhysicalDeviceProperties)
     {
@@ -863,7 +817,6 @@ namespace TecmaEngine   {
                 VK_SHADER_STAGE_VERTEX_BIT
             );
 
-            PipelineRenderPass = std::cref(RenderPass);
             PipelineSubpass = 0;
 
             InitPipelineColorBlendState(
@@ -891,9 +844,6 @@ namespace TecmaEngine   {
                 GraphicsSettings
             );
             
-            DescriptorSetsLayouts;               
-            ShaderModules;             
-
         }
         else if(PipelineTypeFlag == TecmaVkComputePipeline)    {
             PipelineStructureType = VK_STRUCTURE_TYPE_COMPUTE_PIPELINE_CREATE_INFO;
@@ -937,6 +887,8 @@ namespace TecmaEngine   {
 
     }
 
+    const VkQueue                                           &TecmaVkQueueFamilyDependencies::GetQueue(const VkQueueFlags QueueFamilyType, const uint32_t QueueIndex) const { return Queues.at(QueueFamilyType).at(QueueIndex); }
+
     // global getters
         
     const VkStructureType                                   &TecmaVkPipelineSupport::GetPipelineStructureType() const { return PipelineStructureType; }
@@ -946,7 +898,6 @@ namespace TecmaEngine   {
     const VkPipeline                                        &TecmaVkPipelineSupport::GetPipelineHandle() const { return PipelineHandle; }
     const std::vector<VkPushConstantRange>                  &TecmaVkPipelineSupport::GetPushConstantsRanges() const { return PushConstantsRanges; }                   
     const std::vector<VkDescriptorSetLayout>                &TecmaVkPipelineSupport::GetDescriptorSetsLayouts() const { return DescriptorSetsLayouts; }               
-    const std::vector<VkPipelineShaderStageCreateInfo>      &TecmaVkPipelineSupport::GetShaderModules() const { return ShaderModules; }             
     const VkPipelineDynamicStateCreateInfo                  &TecmaVkPipelineSupport::GetPipelineDynamicState() const { return PipelineDynamicState; }
     
     // raytracing getters
@@ -959,7 +910,6 @@ namespace TecmaEngine   {
 
     // graphics getters
 
-    const VkRenderPass                                      &TecmaVkPipelineSupport::GetPipelineRenderPass() const { if(PipelineRenderPass.has_value()) return PipelineRenderPass.value().get(); else throw std::runtime_error("PipelineRenderPass has no value!"); }
     const uint32_t                                          &TecmaVkPipelineSupport::GetPipelineSubpass() const { if(PipelineSubpass.has_value()) return PipelineSubpass.value(); else throw std::runtime_error("PipelineSubpass has no value!"); }
     const VkPipelineColorBlendStateCreateInfo               &TecmaVkPipelineSupport::GetPipelineColorBlendState() const { if(PipelineColorBlendState.has_value()) return PipelineColorBlendState.value(); else throw std::runtime_error("PipelineColorBlendState has no value!"); }
     const VkPipelineDepthStencilStateCreateInfo             &TecmaVkPipelineSupport::GetPipelineDepthStencilState() const { if(PipelineDepthStencilState.has_value()) return PipelineDepthStencilState.value(); else throw std::runtime_error("PipelineDepthStencilState has no value!"); }

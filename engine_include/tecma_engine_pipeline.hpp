@@ -1,7 +1,7 @@
 #ifndef TECMA_ENGINE_PIPELINE_HPP
 #define TECMA_ENGINE_PIPELINE_HPP
 
-#include "tecma_engine_core.hpp"
+#include "tecma_engine_shaders_manager.hpp"
 
 namespace TecmaEngine   {
     class TecmaPipeline {
@@ -12,7 +12,7 @@ namespace TecmaEngine   {
                 const TecmaGraphicsSettings &GraphicsSettings,
                 const VkPhysicalDeviceProperties &PhysicalDeviceProperties,
                 const TecmaVkPipelineTypeFlags PipelineTypeFlag,
-                const std::string &PipelineShaderFilesPath
+                const std::string &PipelineShaderDirectoryPath
             );
 
             const VkPipelineCache &GetPipelineCache() const;
@@ -28,6 +28,7 @@ namespace TecmaEngine   {
             VkPipelineLayout PipelineLayout;
             VkPipeline Pipeline; 
             TecmaVkPipelineSupport PipelineSupport;
+            TecmaShadersManager PipelineShadersManager;
 
             void CreatePipelineCache(
                 const VkDevice &Device
@@ -39,6 +40,7 @@ namespace TecmaEngine   {
 
             void CreatePipeline(
                 const VkDevice &Device,
+                const VkRenderPass &RenderPass,
                 const TecmaVkPipelineSupport &PipelineSupports,
                 const TecmaVkPipelineTypeFlags PipelineTypeFlag
             );

@@ -7,15 +7,17 @@ namespace TecmaEngine   {
         const TecmaGraphicsSettings &GraphicsSettings,
         const VkPhysicalDeviceProperties &PhysicalDeviceProperties,
         const TecmaVkPipelineTypeFlags PipelineTypeFlag,
-        const std::string &PipelineShaderFilesPath
+        const std::string &PipelineShaderDirectoryPath
     )   :
+        PipelineShadersManager(
+            Device,
+            PipelineShaderDirectoryPath
+        ),
         PipelineSupport(
             Device,
             GraphicsSettings, 
-            RenderPass,
             PhysicalDeviceProperties,
-            PipelineTypeFlag,
-            PipelineShaderFilesPath
+            PipelineTypeFlag
         )
     {
         CreatePipelineCache(
@@ -26,6 +28,7 @@ namespace TecmaEngine   {
         );
         CreatePipeline(
             Device,
+            RenderPass,
             PipelineSupport,
             PipelineTypeFlag
         );
@@ -60,6 +63,10 @@ namespace TecmaEngine   {
         );
 
         PipelineSupport.CleanVkPipelineSupportStruct(
+            Device
+        );
+
+        PipelineShadersManager.CleanShadersManagerClass(
             Device
         );
 
@@ -119,6 +126,7 @@ namespace TecmaEngine   {
 
     void TecmaPipeline::CreatePipeline(
         const VkDevice &Device,
+        const VkRenderPass &RenderPass,
         const TecmaVkPipelineSupport &PipelineSupport,
         const TecmaVkPipelineTypeFlags PipelineTypeFlag
     )   {
@@ -134,12 +142,12 @@ namespace TecmaEngine   {
             Info.basePipelineHandle = PipelineSupport.GetPipelineHandle();
             Info.layout = PipelineLayout;
             Info.pDynamicState = &PipelineSupport.GetPipelineDynamicState();
-            Info.stageCount = static_cast<uint32_t>(PipelineSupport.GetShaderModules().size());
-            Info.pStages = PipelineSupport.GetShaderModules().data();
+            Info.stageCount = static_cast<uint32_t>(PipelineShadersManager.GetPipelineShaders().size());
+            Info.pStages = PipelineShadersManager.GetPipelineShaders().data();
 
             // graphics restricted part
 
-            Info.renderPass = PipelineSupport.GetPipelineRenderPass();
+            Info.renderPass = RenderPass;
             Info.subpass = PipelineSupport.GetPipelineSubpass();
             Info.pColorBlendState = &PipelineSupport.GetPipelineColorBlendState();
             Info.pDepthStencilState = &PipelineSupport.GetPipelineDepthStencilState();
@@ -148,7 +156,7 @@ namespace TecmaEngine   {
             Info.pRasterizationState = &PipelineSupport.GetPipelineRasterizationState();
             Info.pTessellationState = &PipelineSupport.GetPipelineTessellationState();
             Info.pVertexInputState = &PipelineSupport.GetPipelineVertexInputState();
-            Info.pViewportState - &PipelineSupport.GetPipelineViewportState();
+            Info.pViewportState = &PipelineSupport.GetPipelineViewportState();
 
             if(
                 vkCreateGraphicsPipelines(
@@ -175,7 +183,7 @@ namespace TecmaEngine   {
             Info.basePipelineIndex = PipelineSupport.GetPipelineBaseIndex();
             Info.basePipelineHandle = PipelineSupport.GetPipelineHandle();
             Info.layout = PipelineLayout;
-            Info.stage = *PipelineSupport.GetShaderModules().data();
+            Info.stage = *PipelineShadersManager.GetPipelineShaders().data();
             
             if(
                 vkCreateComputePipelines(
@@ -202,8 +210,8 @@ namespace TecmaEngine   {
             Info.basePipelineIndex = PipelineSupport.GetPipelineBaseIndex();
             Info.basePipelineHandle = PipelineSupport.GetPipelineHandle();
             Info.layout = PipelineLayout;
-            Info.stageCount = static_cast<uint32_t>(PipelineSupport.GetShaderModules().size());
-            Info.pStages = PipelineSupport.GetShaderModules().data();
+            Info.stageCount = static_cast<uint32_t>(PipelineShadersManager.GetPipelineShaders().size());
+            Info.pStages = PipelineShadersManager.GetPipelineShaders().data();
             Info.pDynamicState = &PipelineSupport.GetPipelineDynamicState();
 
             // raytracing restricted part

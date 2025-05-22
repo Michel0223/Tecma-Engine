@@ -53,7 +53,7 @@ namespace TecmaEngine   {
     const VkRenderPass &TecmaSwapchain::GetRenderPass() const { return RenderPass; }
     const std::vector<VkFramebuffer> &TecmaSwapchain::GetFramebuffers() const { return Framebuffers; }
 
-    void TecmaSwapchain::CleanUpTecmaSwapchain(
+    void TecmaSwapchain::CleanTecmaSwapchainClass(
         const VkDevice &Device
     )    {
         vkDeviceWaitIdle(Device);
@@ -146,6 +146,103 @@ namespace TecmaEngine   {
         );
 
         vkResetFences(Device, 1, &FencesInFlight[CurrentFrameIndex]);
+
+    }
+
+    void TecmaSwapchain::SubmitCommandbuffer(
+        const VkDevice &Device,
+        const VkQueue &Queue,
+        const VkCommandBuffer &Commandbuffer,
+        const uint32_t &CurrentFrameIndex
+    )   {
+        VkSubmitInfo Info{};
+        VkPipelineStageFlags WaitStages[] = { VK_PIPELINE_STAGE_COLOR_ATTACHMENT_OUTPUT_BIT };
+        VkSemaphore WaitSemaphores[] = { ImageAvailableSemaphores[CurrentFrameIndex] };
+        VkSemaphore SignalSemaphores[] = { RenderFinishedSemaphores[CurrentFrameIndex] };
+
+        Info.sType = VK_STRUCTURE_TYPE_SUBMIT_INFO;
+        Info.pNext = nullptr;
+        Info.commandBufferCount = 1;
+        Info.pCommandBuffers = &Commandbuffer;
+        Info.pWaitDstStageMask = WaitStages;
+        Info.waitSemaphoreCount = 1;
+        Info.pWaitSemaphores = WaitSemaphores;
+        Info.signalSemaphoreCount = 1;
+        Info.pSignalSemaphores = SignalSemaphores;
+
+        if(
+            vkQueueSubmit(
+                Queue,
+                1,
+                &Info,
+                FencesInFlight[CurrentFrameIndex]
+            )
+            !=
+            VK_SUCCESS
+        ) throw std::runtime_error("Failed to submit VkQueue!");
+
+    }
+
+    void TecmaSwapchain::PresentQueue(
+        const VkDevice &Device,
+        const VkQueue &Queue,
+        const uint32_t &CurrentFrameIndex
+    )   {
+        VkPresentInfoKHR Info{};
+        VkSwapchainKHR Swapchains[] = { Swapchain };
+        VkSemaphore SignalSemaphores[] = { RenderFinishedSemaphores[CurrentFrameIndex] };
+
+        Info.sType = VK_STRUCTURE_TYPE_PRESENT_INFO_KHR;
+        Info.pNext = nullptr;
+        Info.pResults = nullptr;
+        Info.pSwapchains = Swapchains;
+        Info.swapchainCount = 1;
+        Info.pImageIndices = &CurrentImageIndex;
+        Info.waitSemaphoreCount = 1;
+        Info.pWaitSemaphores = SignalSemaphores;
+
+        if(
+            vkQueuePresentKHR(
+                Queue,
+                &Info
+            )
+            !=
+            VK_SUCCESS
+        ) throw std::runtime_error("Failed to present VkQueue!");
+
+    }
+
+    void TecmaSwapchain::PipelineBarrier(
+        const VkDevice &Device,
+        const VkCommandBuffer &Commandbuffer
+    )   {
+        VkImageMemoryBarrier Barrier{};
+        Barrier.sType = VK_STRUCTURE_TYPE_IMAGE_MEMORY_BARRIER;
+        Barrier.srcAccessMask = VK_ACCESS_COLOR_ATTACHMENT_WRITE_BIT;
+        Barrier.dstAccessMask = 0;
+        Barrier.oldLayout = VK_IMAGE_LAYOUT_UNDEFINED;
+        Barrier.newLayout = VK_IMAGE_LAYOUT_PRESENT_SRC_KHR;
+        Barrier.srcQueueFamilyIndex = VK_QUEUE_FAMILY_IGNORED;
+        Barrier.dstQueueFamilyIndex = VK_QUEUE_FAMILY_IGNORED;
+        Barrier.image = SwapchainImages[CurrentImageIndex];
+        Barrier.subresourceRange.aspectMask = VK_IMAGE_ASPECT_COLOR_BIT;
+        Barrier.subresourceRange.baseMipLevel = 0;
+        Barrier.subresourceRange.levelCount = 1;
+        Barrier.subresourceRange.baseArrayLayer = 0;
+        Barrier.subresourceRange.layerCount = 1;
+
+        vkCmdPipelineBarrier(
+            Commandbuffer,
+            VK_PIPELINE_STAGE_COLOR_ATTACHMENT_OUTPUT_BIT,  
+            VK_PIPELINE_STAGE_BOTTOM_OF_PIPE_BIT,           
+            0,
+            0, 
+            nullptr,
+            0, 
+            nullptr,
+            1, 
+            &Barrier
+        );
 
     }
 
@@ -309,7 +406,7 @@ namespace TecmaEngine   {
 
         FenceInfo.sType = VK_STRUCTURE_TYPE_FENCE_CREATE_INFO;
         FenceInfo.pNext = nullptr;
-        FenceInfo.flags = 0;
+        FenceInfo.flags = VK_FENCE_CREATE_SIGNALED_BIT;;
 
         SemaphoreInfo.sType = VK_STRUCTURE_TYPE_SEMAPHORE_CREATE_INFO;
         SemaphoreInfo.pNext = nullptr;
