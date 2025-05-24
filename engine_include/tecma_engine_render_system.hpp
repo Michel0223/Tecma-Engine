@@ -3,6 +3,8 @@
 
 #include "tecma_engine_swapchain.hpp"
 #include "tecma_engine_pipeline.hpp"
+#include "tecma_engine_camera.hpp"
+#include "tecma_engine_model.hpp"
 
 namespace TecmaEngine   {
     class TecmaRenderSystem {
@@ -36,7 +38,10 @@ namespace TecmaEngine   {
             std::unique_ptr<TecmaSwapchain> Swapchain = nullptr;
             std::unique_ptr<TecmaPipeline> MainPipeline = nullptr;
 
-            uint32_t CurrentFrameIndex;
+            TecmaCamera* Player;
+            TecmaModel* Model;
+
+            uint32_t CurrentFrameIndex = 0;
 
             VkViewport CurrentViewport;
             VkRect2D CurrentScissor;

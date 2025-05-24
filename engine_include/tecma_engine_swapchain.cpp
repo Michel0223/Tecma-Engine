@@ -136,7 +136,7 @@ namespace TecmaEngine   {
     )   {
         vkWaitForFences(Device, 1, &FencesInFlight[CurrentFrameIndex], VK_TRUE, UINT64_MAX);
 
-        vkAcquireNextImageKHR(
+        VkResult Result = vkAcquireNextImageKHR(
             Device,
             Swapchain,
             UINT64_MAX,
@@ -144,6 +144,15 @@ namespace TecmaEngine   {
             VK_NULL_HANDLE,
             &CurrentImageIndex
         );
+
+        if(
+            Result
+            !=
+            VK_SUCCESS && 
+            Result
+            !=
+            VK_SUBOPTIMAL_KHR
+        ) throw std::runtime_error("Could not acquire next swapchain VkImage!");
 
         vkResetFences(Device, 1, &FencesInFlight[CurrentFrameIndex]);
 

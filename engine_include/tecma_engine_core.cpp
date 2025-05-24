@@ -327,12 +327,10 @@ namespace TecmaEngine   {
         TecmaBlendConstants[1] = 0.0f;
         TecmaBlendConstants[2] = 0.0f;
         TecmaBlendConstants[3] = 0.0f;
-        TecmaDepthTestEnable = VK_TRUE;
-        TecmaDepthWriteEnable = VK_TRUE;
-
-        TecmaCompareOp = VK_COMPARE_OP_NEVER;
-        TecmaDepthTestEnable = VK_TRUE;
-        TecmaDepthWriteEnable = VK_TRUE;
+        
+        TecmaCompareOp = VK_COMPARE_OP_ALWAYS;
+        TecmaDepthTestEnable = VK_FALSE;
+        TecmaDepthWriteEnable = VK_FALSE;
 
         TecmaDepthBoundsTestEnable = VK_FALSE;
         TecmaStencilTestEnable = VK_FALSE;
@@ -357,9 +355,9 @@ namespace TecmaEngine   {
         TecmaDepthClampEnable = VK_FALSE;
         TecmaRasterizerDiscardEnable = VK_FALSE;
         TecmaPolygonMode = VK_POLYGON_MODE_FILL;
-        TecmaCullMode = VK_CULL_MODE_BACK_BIT;
+        TecmaCullMode = VK_CULL_MODE_FRONT_AND_BACK;
         TecmaFrontFace = VK_FRONT_FACE_COUNTER_CLOCKWISE;
-        TecmaDepthBiasEnable = VK_TRUE;
+        TecmaDepthBiasEnable = VK_FALSE;
         TecmaDepthBiasConstantFactor = 0.0f;
         TecmaDepthBiasClamp = 0.0f;
         TecmaDepthBiasSlopeFactor = 0.0f;
@@ -382,6 +380,59 @@ namespace TecmaEngine   {
             VK_COLOR_COMPONENT_G_BIT |
             VK_COLOR_COMPONENT_B_BIT |
             VK_COLOR_COMPONENT_A_BIT;
+
+    }
+
+    void TecmaCameraUniformBuffer::UpdateCameraModelMatrix()    {
+        TecmaCameraModelMatrix = glm::mat4(1.0f);
+        TecmaCameraModelMatrix = glm::translate(
+                                        TecmaCameraModelMatrix, 
+                                        {0.0f, 0.0f, 0.0f}
+                                    );
+        TecmaCameraModelMatrix = glm::rotate(
+                                        TecmaCameraModelMatrix, 
+                                        glm::radians(0.0f),
+                                        {0.0f, 0.0f, 0.0f}
+                                    );
+        TecmaCameraModelMatrix = glm::scale(
+                                        TecmaCameraModelMatrix,
+                                        {1.0f, 1.0f, 1.0f}
+                                    );
+
+    }
+
+    void TecmaCameraUniformBuffer::UpdateCameraViewMatrix(
+        const glm::vec3 &CameraPosition,
+        const glm::vec3 &CameraRotation
+    )   {
+        const glm::vec3 WorldUp = {0.0f, 1.0f, 0.0f};
+        const glm::vec3 CameraForward = glm::normalize(glm::vec3{
+            glm::cos(CameraRotation.x) * glm::cos(CameraRotation.y),
+            glm::sin(CameraRotation.x),
+            glm::sin(CameraRotation.y) * glm::cos(CameraRotation.x)
+        });
+        const glm::vec3 CameraTarget = CameraPosition + CameraForward;
+
+        TecmaCameraViewMatrix = glm::lookAt(
+            CameraPosition,
+            CameraTarget,
+            WorldUp
+        );
+
+    }
+
+    void TecmaCameraUniformBuffer::UpdateCameraProjectionMatrix(
+        const float &CameraNear,
+        const float &CameraFar,
+        const float &CameraAspectRatio,
+        const float &CameraFovY
+    )   {
+        TecmaCameraProjectionMatrix = glm::perspective(
+            CameraFovY,
+            CameraAspectRatio,
+            CameraNear,
+            CameraFar
+        );
 
     }
 
@@ -897,6 +948,7 @@ namespace TecmaEngine   {
     const int32_t                                           &TecmaVkPipelineSupport::GetPipelineBaseIndex() const { return PipelineBaseIndex; }
     const VkPipeline                                        &TecmaVkPipelineSupport::GetPipelineHandle() const { return PipelineHandle; }
     const std::vector<VkPushConstantRange>                  &TecmaVkPipelineSupport::GetPushConstantsRanges() const { return PushConstantsRanges; }                   
+    const std::vector<VkDescriptorSet>                      &TecmaVkPipelineSupport::GetDescriptorSets() const { return DescriptorSets; }
     const std::vector<VkDescriptorSetLayout>                &TecmaVkPipelineSupport::GetDescriptorSetsLayouts() const { return DescriptorSetsLayouts; }               
     const VkPipelineDynamicStateCreateInfo                  &TecmaVkPipelineSupport::GetPipelineDynamicState() const { return PipelineDynamicState; }
     

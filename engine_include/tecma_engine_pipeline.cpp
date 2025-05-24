@@ -20,6 +20,15 @@ namespace TecmaEngine   {
             PipelineTypeFlag
         )
     {
+        if(PipelineTypeFlag == TecmaVkGraphicsPipeline)
+            PipelineBindPoint = VK_PIPELINE_BIND_POINT_GRAPHICS;
+        else if(PipelineTypeFlag == TecmaVkComputePipeline)
+            PipelineBindPoint = VK_PIPELINE_BIND_POINT_COMPUTE;
+        else if(PipelineTypeFlag == TecmaVkRayTracingPipeline)
+            PipelineBindPoint = VK_PIPELINE_BIND_POINT_RAY_TRACING_KHR;
+        else
+            throw std::runtime_error("Provided type of pipeline is invalid!");
+
         CreatePipelineCache(
             Device
         );
@@ -40,6 +49,33 @@ namespace TecmaEngine   {
     const VkPipelineCache &TecmaPipeline::GetPipelineCache() const { return PipelineCache; }
     const VkPipelineLayout &TecmaPipeline::GetPipelineLayout() const { return PipelineLayout; }
     const VkPipeline &TecmaPipeline::GetPipeline() const { return Pipeline; }
+
+    void TecmaPipeline::BindPipeline(
+        const VkCommandBuffer &Commandbuffer
+    )   {
+        vkCmdBindPipeline(
+            Commandbuffer,
+            PipelineBindPoint,
+            Pipeline
+        );
+
+    }
+    
+    void TecmaPipeline::BindDescriptorSets(
+        const VkCommandBuffer &Commandbuffer
+    )   {
+        vkCmdBindDescriptorSets(
+            Commandbuffer,
+            PipelineBindPoint,
+            PipelineLayout,
+            0,
+            static_cast<uint32_t>(PipelineSupport.GetDescriptorSets().size()),
+            PipelineSupport.GetDescriptorSets().data(),
+            0,
+            nullptr
+        );
+
+    }
 
     void TecmaPipeline::CleanTecmaPipeline(
         const VkDevice &Device

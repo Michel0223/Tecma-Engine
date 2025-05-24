@@ -34,14 +34,34 @@ namespace TecmaEngine   {
 
         CurrentViewport.x = 0.0f;
         CurrentViewport.y = 0.0f;
-        CurrentViewport.width = static_cast<uint32_t>(SwapchainSupport.Capabilities.currentExtent.width);
-        CurrentViewport.height = static_cast<uint32_t>(SwapchainSupport.Capabilities.currentExtent.height);
+        CurrentViewport.width = static_cast<float>(SwapchainSupport.Capabilities.currentExtent.width);
+        CurrentViewport.height = static_cast<float>(SwapchainSupport.Capabilities.currentExtent.height);
         CurrentViewport.minDepth = 0.0f;
         CurrentViewport.maxDepth = 1.0f;
 
         CurrentScissor.offset = {0, 0};
         CurrentScissor.extent.width = static_cast<uint32_t>(SwapchainSupport.Capabilities.currentExtent.width);
         CurrentScissor.extent.height = static_cast<uint32_t>(SwapchainSupport.Capabilities.currentExtent.height);
+
+        Player = new TecmaCamera(
+            Device,
+            PhysicalDevice,
+            PhysicalDeviceInformations.PhysicalDeviceMemoryProperties,
+            Indices,
+            {0,0,0},
+            {0,0,0},
+            90,
+            1000.0f,
+            0.01f,
+            (CurrentViewport.width / CurrentViewport.height)
+        );
+
+        Model = new TecmaModel(
+            Device,
+            PhysicalDevice,
+            PhysicalDeviceInformations.PhysicalDeviceMemoryProperties,
+            Indices
+        );
 
         AllocateCommandbuffers(
             Device,
@@ -56,6 +76,14 @@ namespace TecmaEngine   {
     void TecmaRenderSystem::CleanRenderSystemClass(
         const VkDevice &Device
     )   {
+
+        Player->CleanCameraClass(
+            Device
+        );
+
+        Model->CleanModelClass(
+            Device
+        );
 
         Swapchain->CleanTecmaSwapchainClass(
             Device
@@ -130,19 +158,10 @@ namespace TecmaEngine   {
         VkClearValue                            ClearValues[2];
         VkRenderPassBeginInfo                   RenderPassBeginInfo{};
 
-        InheritanceInfo.sType                   = VK_STRUCTURE_TYPE_COMMAND_BUFFER_INHERITANCE_INFO;
-        InheritanceInfo.pNext                   = nullptr;
-        InheritanceInfo.subpass                 = 0;
-        InheritanceInfo.pipelineStatistics      = 0;
-        InheritanceInfo.framebuffer             = Swapchain->GetFramebuffers()[CurrentFrameIndex];
-        InheritanceInfo.renderPass              = Swapchain->GetRenderPass();
-        InheritanceInfo.occlusionQueryEnable    = VK_FALSE;
-        InheritanceInfo.queryFlags              = 0;
-
         CommandBufferBeginInfo.sType            = VK_STRUCTURE_TYPE_COMMAND_BUFFER_BEGIN_INFO;
         CommandBufferBeginInfo.pNext            = nullptr;
         CommandBufferBeginInfo.flags            = 0;
-        CommandBufferBeginInfo.pInheritanceInfo = &InheritanceInfo;
+        CommandBufferBeginInfo.pInheritanceInfo = nullptr;
 
         if(
             vkBeginCommandBuffer(
@@ -153,7 +172,7 @@ namespace TecmaEngine   {
             VK_SUCCESS
         ) throw std::runtime_error("Failed to begin VkCommandBuffer");
 
-        ClearValues[0].color                    = {0.0f, 1.0f, 0.0f, 1.0f};
+        ClearValues[0].color                    = {0.01f, 0.01f, 0.01f, 1.0f};
         ClearValues[1].depthStencil             = {1.0f, 0};
 
         RenderPassBeginInfo.sType               = VK_STRUCTURE_TYPE_RENDER_PASS_BEGIN_INFO;
@@ -172,16 +191,45 @@ namespace TecmaEngine   {
             VK_SUBPASS_CONTENTS_INLINE
         );
 
-            vkCmdBindPipeline(
-                Commandbuffers[CurrentFrameIndex],
-                VK_PIPELINE_BIND_POINT_GRAPHICS,
-                MainPipeline->GetPipeline()
+            // MainPipeline->BindPipeline(
+            //     Commandbuffers[CurrentFrameIndex]
+            // );
+            // MainPipeline->BindDescriptorSets(
+            //     Commandbuffers[CurrentFrameIndex]
+            // );
+            // Player->PushCameraUniformConstant(
+            //     Commandbuffers[CurrentFrameIndex],
+            //     MainPipeline->GetPipelineLayout()
+            // );
+            // Model->BindModelVertices(
+            //     Commandbuffers[CurrentFrameIndex]
+            // );
+            // Model->BindModelIndices(
+            //     Commandbuffers[CurrentFrameIndex]
+            // );
+
+            vkCmdSetViewport(
+                Commandbuffers[CurrentFrameIndex], 
+                0, 
+                1, 
+                &CurrentViewport
+            );
+            
+            vkCmdSetScissor(
+                Commandbuffers[CurrentFrameIndex], 
+                0, 
+                1, 
+                &CurrentScissor
             );
 
-            vkCmdSetViewport(Commandbuffers[CurrentFrameIndex], 0, 1, &CurrentViewport);
-            vkCmdSetScissor(Commandbuffers[CurrentFrameIndex], 0, 1, &CurrentScissor);
-
-            vkCmdDraw(Commandbuffers[CurrentFrameIndex], 3, 1, 0, 0);
+            // vkCmdDrawIndexed(
+            //     Commandbuffers[CurrentFrameIndex], 
+            //     Model->GetIndices().size(), 
+            //     1, 
+            //     0, 
+            //     0, 
+            //     0
+            // );
 
         vkCmdEndRenderPass(
             Commandbuffers[CurrentFrameIndex]

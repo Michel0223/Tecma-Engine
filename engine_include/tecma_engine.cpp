@@ -72,14 +72,18 @@ namespace TecmaEngine   {
     }
 
     void Tecma::RunApplication()   {
-        while(TecmaEngineRunning)   {
-            // sleep(TMA_ENGINE_FRAME_DELTA_TIME);
+        int AverageFps = 0;
+        float Time = 0;
 
+        while(TecmaEngineRunning)   {
             glfwPollEvents();
 
             RenderSystem->RenderFrame(
                 Device->GetDevice(),
-                Device->GetQueueFamilies().GetQueue(TMA_ENGINE_GRAPHICS_QUEUE_FAMILIES, TMA_ENGINE_GRAPHICS_QUEUE_BASE_RENDER_INDEX),
+                Device->GetQueueFamilies().GetQueue(
+                    TMA_ENGINE_GRAPHICS_QUEUE_FAMILIES, 
+                    TMA_ENGINE_GRAPHICS_QUEUE_BASE_RENDER_INDEX
+                ),
                 Core->GetSwapchainSupport()
             );
 

@@ -21,6 +21,7 @@
     #define TMA_SYSTEM_SURFACE_NAME VK_KHR_XLIB_SURFACE_EXTENSION_NAME
 
         #include <unistd.h>
+        #include <glm/gtc/matrix_transform.hpp> 
 
 #endif
 
@@ -63,7 +64,7 @@ namespace TecmaEngine   {
 
 #define TMA_ENGINE_MIN_WINDOW_WIDTH                                             600
 #define TMA_ENGINE_MIN_WINDOW_HEIGHT                                            300
-#define TMA_ENGINE_MAX_FRAMES_IN_FLIGHT                                         2
+#define TMA_ENGINE_MAX_FRAMES_IN_FLIGHT                                         3
 #define TMA_ENGINE_STEP_SIZE                                                    0.01
 
 #define TMA_ENGINE_FRAME_DELTA_TIME                                             0.016666f // 60 fps per second
@@ -219,6 +220,7 @@ namespace TecmaEngine   {
             const int32_t                                                       &GetPipelineBaseIndex() const;
             const VkPipeline                                                    &GetPipelineHandle() const;
             const std::vector<VkPushConstantRange>                              &GetPushConstantsRanges() const;                   
+            const std::vector<VkDescriptorSet>                                  &GetDescriptorSets() const;
             const std::vector<VkDescriptorSetLayout>                            &GetDescriptorSetsLayouts() const;               
             const VkPipelineDynamicStateCreateInfo                              &GetPipelineDynamicState() const;
             
@@ -335,8 +337,16 @@ namespace TecmaEngine   {
         glm::mat4                                                               TecmaCameraViewMatrix;
         glm::mat4                                                               TecmaCameraProjectionMatrix;
 
-        void                                                                    UpdateCameraViewMatrix();
-        void                                                                    UpdateCameraProjectionMatrix();
+        void                                                                    UpdateCameraViewMatrix(
+                                                                                    const glm::vec3 &CameraPosition,
+                                                                                    const glm::vec3 &CameraRotation
+                                                                                );
+        void                                                                    UpdateCameraProjectionMatrix(
+                                                                                    const float &CameraNear,
+                                                                                    const float &CameraFar,
+                                                                                    const float &CameraAspectRatio,
+                                                                                    const float &CameraFovY
+                                                                                );
         void                                                                    UpdateCameraModelMatrix();
 
     };
@@ -344,7 +354,6 @@ namespace TecmaEngine   {
     struct TecmaCameraSettings  {       // camera settings
         float                                                                   TecmaCameraFar;
         float                                                                   TecmaCameraNear;
-        float                                                                   TecmaCameraFovX;
         float                                                                   TecmaCameraFovY;
         float                                                                   TecmaCameraAspectRatio;
         

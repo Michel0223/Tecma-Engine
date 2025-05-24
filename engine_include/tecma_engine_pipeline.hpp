@@ -23,10 +23,19 @@ namespace TecmaEngine   {
                 const VkDevice &Device
             );
 
+            void BindPipeline(
+                const VkCommandBuffer &Commandbuffer
+            );
+
+            void BindDescriptorSets(
+                const VkCommandBuffer &Commandbuffer
+            );
+
         private:
             VkPipelineCache PipelineCache;
             VkPipelineLayout PipelineLayout;
             VkPipeline Pipeline; 
+            VkPipelineBindPoint PipelineBindPoint; 
             TecmaVkPipelineSupport PipelineSupport;
             TecmaShadersManager PipelineShadersManager;
 
