@@ -11,7 +11,11 @@
     
     #define GLM_FORCE_RADIANS
     #define GLM_FORCE_DEPTH_ZERO_TO_ONE
+    #define GLM_FORCE_PACKED
+    #define GLM_ENABLE_EXPERIMENTAL
         #include <glm/glm.hpp>
+        #include <glm/gtc/matrix_transform.hpp> 
+        #include <glm/gtx/compatibility.hpp> 
     
     #define GLFW_INCLUDE_VULKAN
     #define GLFW_EXPOSE_NATIVE_X11
@@ -21,7 +25,6 @@
     #define TMA_SYSTEM_SURFACE_NAME VK_KHR_XLIB_SURFACE_EXTENSION_NAME
 
         #include <unistd.h>
-        #include <glm/gtc/matrix_transform.hpp> 
 
 #endif
 
@@ -64,7 +67,7 @@ namespace TecmaEngine   {
 
 #define TMA_ENGINE_MIN_WINDOW_WIDTH                                             600
 #define TMA_ENGINE_MIN_WINDOW_HEIGHT                                            300
-#define TMA_ENGINE_MAX_FRAMES_IN_FLIGHT                                         3
+#define TMA_ENGINE_MAX_FRAMES_IN_FLIGHT                                         5
 #define TMA_ENGINE_STEP_SIZE                                                    0.01
 
 #define TMA_ENGINE_FRAME_DELTA_TIME                                             0.016666f // 60 fps per second
@@ -137,6 +140,11 @@ namespace TecmaEngine   {
         std::vector<VkSubpassDescription>                                       RenderPassSubpassDescriptions;
         std::vector<VkSubpassDependency>                                        RenderPassSubpassDependencies;
   
+        void                                                                    UpdateCapabilities(
+                                                                                    const VkPhysicalDevice &PhysicalDevice,
+                                                                                    const VkSurfaceKHR &Surface    
+                                                                                );
+
     };
 
     struct TecmaGraphicsSettings    {
@@ -333,9 +341,9 @@ namespace TecmaEngine   {
     };
 
     struct TecmaCameraUniformBuffer {                                                                                   // camera ubo (vertex shader)
-        glm::mat4                                                               TecmaCameraModelMatrix;
-        glm::mat4                                                               TecmaCameraViewMatrix;
-        glm::mat4                                                               TecmaCameraProjectionMatrix;
+        alignas(16) glm::mat4                                                   TecmaCameraModelMatrix;
+        alignas(16) glm::mat4                                                   TecmaCameraViewMatrix;
+        alignas(16) glm::mat4                                                   TecmaCameraProjectionMatrix;
 
         void                                                                    UpdateCameraViewMatrix(
                                                                                     const glm::vec3 &CameraPosition,
@@ -363,9 +371,9 @@ namespace TecmaEngine   {
     };
 
     struct TecmaVertex  {               // single vertex data uv, pos, normal etc.
-        glm::vec3                                                               TecmaVertexPosition;
-        glm::vec3                                                               TecmaVertexNormal;
-        glm::vec2                                                               TecmaVertexTextureUv;
+        alignas(16) glm::vec3                                                   TecmaVertexPosition;
+        alignas(16) glm::vec3                                                   TecmaVertexNormal;
+        alignas(8)  glm::vec2                                                   TecmaVertexTextureUv;
 
         static const std::vector<VkVertexInputBindingDescription>               InitTecmaInputBindings();            
         static const std::vector<VkVertexInputAttributeDescription>             InitTecmaInputAttributes();
@@ -401,7 +409,7 @@ namespace TecmaEngine   {
             const std::vector<const char*>                                      &GetInstanceExtensions() const;
             const std::vector<const char*>                                      &GetDeviceExtensions() const;
             TecmaVkPhysicalDeviceInformations                                   &GetPhysicalDeviceInformations();
-            const TecmaVkSwapchainSupport                                       &GetSwapchainSupport() const;
+            TecmaVkSwapchainSupport                                             &GetSwapchainSupport();
             const TecmaGraphicsSettings                                         &GetGraphicsSettings() const;
 
             void InitSwapchainSupport(                              
@@ -452,6 +460,12 @@ namespace TecmaEngine   {
             );                              
 
             void                                                                InitRenderPassDependencies();
+            const std::string                                                   InitAppName(
+                                                                                    const std::string &AppName,
+                                                                                    const uint32_t &AppMajorVersion,
+                                                                                    const uint32_t &AppMinorVersion,
+                                                                                    const uint32_t &AppPatchVersion
+                                                                                );
 
     };
 

@@ -49,7 +49,7 @@ namespace TecmaEngine   {
         Info.size = Size;
         Info.queueFamilyIndexCount = static_cast<uint32_t>(UsedFamilyIndices.size());
         Info.pQueueFamilyIndices = UsedFamilyIndices.data();
-        Info.sharingMode = VK_SHARING_MODE_EXCLUSIVE;
+        Info.sharingMode = VK_SHARING_MODE_CONCURRENT;
 
         if(
             vkCreateBuffer(

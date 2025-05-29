@@ -18,6 +18,7 @@ namespace TecmaEngine   {
         CameraSettings.TecmaCameraFar = CameraFar;
         CameraSettings.TecmaCameraNear = CameraNear;
         CameraSettings.TecmaCameraFovY = FieldOfViewYAxis;
+        CameraSettings.TecmaCameraAspectRatio = AspectRatio;
 
         CameraUniform.UpdateCameraModelMatrix();
         CameraUniform.UpdateCameraViewMatrix(
@@ -31,30 +32,15 @@ namespace TecmaEngine   {
             CameraSettings.TecmaCameraFovY
         );
 
-        CameraUniformBuffer.CreateBuffer(
-            Device,
-            PhysicalDevice,
-            PhysicalDeviceMemoryProperties,
-            VK_BUFFER_USAGE_UNIFORM_BUFFER_BIT | VK_BUFFER_USAGE_TRANSFER_DST_BIT,
-            Indices,
-            sizeof(CameraUniform),
-            &CameraUniform
-        );
-
     }
 
     const TecmaCameraSettings &TecmaCamera::GetCameraSettings() const { return CameraSettings; }
     const TecmaCameraUniformBuffer &TecmaCamera::GetCameraUniform() const { return CameraUniform; }
-    const TecmaBuffer &TecmaCamera::GetCameraUniformBuffer() const { return CameraUniformBuffer; }
 
     void TecmaCamera::CleanCameraClass(
         const VkDevice &Device
     )   {
         vkDeviceWaitIdle(
-            Device
-        );
-
-        CameraUniformBuffer.CleanBufferClass(
             Device
         );
 
@@ -73,6 +59,31 @@ namespace TecmaEngine   {
             0,
             sizeof(CameraUniform),
             &CameraUniform
+        );
+
+    }
+
+    void TecmaCamera::RotateLeft()   {
+        if(CameraSettings.TecmaCameraRotation.x + 0.1f > 360.0f)   
+            CameraSettings.TecmaCameraRotation.x = 0.0f;
+        else
+            CameraSettings.TecmaCameraRotation.x += 0.1f;
+
+        CameraUniform.UpdateCameraViewMatrix(
+            CameraSettings.TecmaCameraPosition,
+            CameraSettings.TecmaCameraRotation
+            
+        );
+
+    }
+
+    void TecmaCamera::MoveBack()    {
+        CameraSettings.TecmaCameraPosition -= 0.001f;
+        
+        CameraUniform.UpdateCameraViewMatrix(
+            CameraSettings.TecmaCameraPosition,
+            CameraSettings.TecmaCameraRotation
+            
         );
 
     }

@@ -6,11 +6,21 @@ namespace TecmaEngine   {
         uint32_t AppMinorVersion,
         uint32_t AppPatchVersion,
         const std::string &AppName
-    ) : TecmaApplicationVersion(VK_MAKE_VERSION(
-        AppMajorVersion,
-        AppMinorVersion,
-        AppPatchVersion)),
-        TecmaApplicationName(AppName)
+    ) : TecmaApplicationVersion(
+            VK_MAKE_VERSION(
+                AppMajorVersion,
+                AppMinorVersion,
+                AppPatchVersion
+            )
+        ),
+        TecmaApplicationName(
+            InitAppName(
+                AppName,
+                AppMajorVersion,
+                AppMinorVersion,
+                AppPatchVersion
+            )
+        )
     {
         #ifndef NDEBUG
             AreValidationLayersSupported();
@@ -41,7 +51,7 @@ namespace TecmaEngine   {
     const std::vector<const char*> &TecmaCore::GetInstanceExtensions() const { return InstanceExtensions; }
     TecmaVkPhysicalDeviceInformations &TecmaCore::GetPhysicalDeviceInformations() { return PhysicalDeviceInformations; }
     const std::vector<const char*> &TecmaCore::GetDeviceExtensions() const { return DeviceExtensions; }
-    const TecmaVkSwapchainSupport &TecmaCore::GetSwapchainSupport() const { return SwapchainSupport; }
+    TecmaVkSwapchainSupport &TecmaCore::GetSwapchainSupport() { return SwapchainSupport; }
     const TecmaGraphicsSettings &TecmaCore::GetGraphicsSettings() const { return GraphicsSettings; }
 
     #ifndef NDEBUG
@@ -202,12 +212,20 @@ namespace TecmaEngine   {
         throw std::runtime_error("No VkPresentModeKHR has been returned critical error!");
 
     }
+
+    void TecmaVkSwapchainSupport::UpdateCapabilities(
+        const VkPhysicalDevice &PhysicalDevice,
+        const VkSurfaceKHR &Surface
+    )   {
+        vkGetPhysicalDeviceSurfaceCapabilitiesKHR(PhysicalDevice, Surface, &Capabilities);
+
+    }
     
     void TecmaCore::InitCapabilities(
         const VkPhysicalDevice &PhysicalDevice,
         const VkSurfaceKHR &Surface
     ) {
-        vkGetPhysicalDeviceSurfaceCapabilitiesKHR(PhysicalDevice, Surface, &SwapchainSupport.Capabilities);
+        SwapchainSupport.UpdateCapabilities(PhysicalDevice, Surface);
 
         SwapchainSupport.Capabilities.currentExtent.width = TMA_ENGINE_MIN_WINDOW_WIDTH;
         SwapchainSupport.Capabilities.currentExtent.height = TMA_ENGINE_MIN_WINDOW_HEIGHT;
@@ -242,16 +260,15 @@ namespace TecmaEngine   {
         };
 
         SwapchainSupport.RenderPassSubpassDependencies = {
-            VkSubpassDependency{
-                VK_SUBPASS_EXTERNAL, 
-                0,
-                VK_PIPELINE_STAGE_COLOR_ATTACHMENT_OUTPUT_BIT | VK_PIPELINE_STAGE_EARLY_FRAGMENT_TESTS_BIT,
-                VK_PIPELINE_STAGE_COLOR_ATTACHMENT_OUTPUT_BIT | VK_PIPELINE_STAGE_EARLY_FRAGMENT_TESTS_BIT, 
-                0,
-                VK_ACCESS_COLOR_ATTACHMENT_WRITE_BIT | VK_ACCESS_DEPTH_STENCIL_ATTACHMENT_WRITE_BIT,
-                0
-
-            },
+            // VkSubpassDependency{
+            //     VK_SUBPASS_EXTERNAL, 
+            //     0,
+            //     VK_PIPELINE_STAGE_COLOR_ATTACHMENT_OUTPUT_BIT | VK_PIPELINE_STAGE_EARLY_FRAGMENT_TESTS_BIT,
+            //     VK_PIPELINE_STAGE_COLOR_ATTACHMENT_OUTPUT_BIT | VK_PIPELINE_STAGE_EARLY_FRAGMENT_TESTS_BIT, 
+            //     0,
+            //     VK_ACCESS_COLOR_ATTACHMENT_WRITE_BIT | VK_ACCESS_DEPTH_STENCIL_ATTACHMENT_WRITE_BIT,
+            //     0
+            // },
             VkSubpassDependency{
                 0,
                 VK_SUBPASS_EXTERNAL,
@@ -315,6 +332,20 @@ namespace TecmaEngine   {
 
     }
 
+    const std::string TecmaCore::InitAppName(
+        const std::string &AppName,
+        const uint32_t &AppMajorVersion,
+        const uint32_t &AppMinorVersion,
+        const uint32_t &AppPatchVersion
+    )   {
+        return 
+            AppName + " " +
+            static_cast<char>(AppMajorVersion) + "." +
+            static_cast<char>(AppMinorVersion) + "." +
+            static_cast<char>(AppPatchVersion);
+
+    }
+
     TecmaGraphicsSettings::TecmaGraphicsSettings()  {
         InitTecmaPipelineColorBlendAttachment();
         
@@ -322,7 +353,7 @@ namespace TecmaEngine   {
         TecmaInputAttributes = TecmaVertex::InitTecmaInputAttributes();
 
         TecmaLogicOpEnaled = VK_FALSE;
-        TecmaLogicOp = VK_LOGIC_OP_CLEAR;
+        TecmaLogicOp = VK_LOGIC_OP_NO_OP;
         TecmaBlendConstants[0] = 0.0f;
         TecmaBlendConstants[1] = 0.0f;
         TecmaBlendConstants[2] = 0.0f;
@@ -346,16 +377,16 @@ namespace TecmaEngine   {
         TecmaPrimitiveRestart = VK_FALSE;
 
         TecmaSample = VK_SAMPLE_COUNT_1_BIT;
-        TecmaSampleShadingEnable = VK_TRUE;
+        TecmaSampleShadingEnable = VK_FALSE;
         TecmaMinSampleShading = 0.1f;
-        TecmaSampleMask = 0;
+        TecmaSampleMask = 1;
         TecmaAlphaToCoverageEnable = VK_FALSE;
         TecmaAlphaToOneEnable = VK_FALSE;
 
         TecmaDepthClampEnable = VK_FALSE;
         TecmaRasterizerDiscardEnable = VK_FALSE;
         TecmaPolygonMode = VK_POLYGON_MODE_FILL;
-        TecmaCullMode = VK_CULL_MODE_FRONT_AND_BACK;
+        TecmaCullMode = VK_CULL_MODE_NONE;
         TecmaFrontFace = VK_FRONT_FACE_COUNTER_CLOCKWISE;
         TecmaDepthBiasEnable = VK_FALSE;
         TecmaDepthBiasConstantFactor = 0.0f;
@@ -385,18 +416,18 @@ namespace TecmaEngine   {
 
     void TecmaCameraUniformBuffer::UpdateCameraModelMatrix()    {
         TecmaCameraModelMatrix = glm::mat4(1.0f);
-        TecmaCameraModelMatrix = glm::translate(
-                                        TecmaCameraModelMatrix, 
-                                        {0.0f, 0.0f, 0.0f}
+        TecmaCameraModelMatrix = glm::scale(
+                                        TecmaCameraModelMatrix,
+                                        {1.0f, 1.0f, 1.0f}
                                     );
         TecmaCameraModelMatrix = glm::rotate(
                                         TecmaCameraModelMatrix, 
                                         glm::radians(0.0f),
-                                        {0.0f, 0.0f, 0.0f}
+                                        {0.0f, 1.0f, 0.0f}
                                     );
-        TecmaCameraModelMatrix = glm::scale(
-                                        TecmaCameraModelMatrix,
-                                        {1.0f, 1.0f, 1.0f}
+        TecmaCameraModelMatrix = glm::translate(
+                                        TecmaCameraModelMatrix, 
+                                        {0.0f, 0.0f, 0.0f}
                                     );
 
     }
@@ -407,9 +438,9 @@ namespace TecmaEngine   {
     )   {
         const glm::vec3 WorldUp = {0.0f, 1.0f, 0.0f};
         const glm::vec3 CameraForward = glm::normalize(glm::vec3{
-            glm::cos(CameraRotation.x) * glm::cos(CameraRotation.y),
-            glm::sin(CameraRotation.x),
-            glm::sin(CameraRotation.y) * glm::cos(CameraRotation.x)
+            glm::cos(glm::radians(CameraRotation.x)) * glm::cos(glm::radians(CameraRotation.y)),
+            glm::sin(glm::radians(CameraRotation.x)),
+            glm::sin(glm::radians(CameraRotation.y)) * glm::cos(glm::radians(CameraRotation.x))
         });
         const glm::vec3 CameraTarget = CameraPosition + CameraForward;
 
@@ -428,7 +459,7 @@ namespace TecmaEngine   {
         const float &CameraFovY
     )   {
         TecmaCameraProjectionMatrix = glm::perspective(
-            CameraFovY,
+            glm::radians(CameraFovY),
             CameraAspectRatio,
             CameraNear,
             CameraFar
@@ -528,14 +559,20 @@ namespace TecmaEngine   {
     ) {
         VkDescriptorPoolCreateInfo Info{};
         VkDescriptorPoolSize PoolSizes[] = {
-            { VK_DESCRIPTOR_TYPE_UNIFORM_BUFFER, 10 },
-            { VK_DESCRIPTOR_TYPE_COMBINED_IMAGE_SAMPLER, 10 }
+            { 
+                VK_DESCRIPTOR_TYPE_UNIFORM_BUFFER, 
+                TMA_ENGINE_MAX_FRAMES_IN_FLIGHT * TMA_ENGINE_MAX_FRAMES_IN_FLIGHT 
+            },
+            { 
+                VK_DESCRIPTOR_TYPE_COMBINED_IMAGE_SAMPLER, 
+                TMA_ENGINE_MAX_FRAMES_IN_FLIGHT * TMA_ENGINE_MAX_FRAMES_IN_FLIGHT
+            }
         };
 
         Info.sType = VK_STRUCTURE_TYPE_DESCRIPTOR_POOL_CREATE_INFO;
         Info.pNext = nullptr;
         Info.flags = VK_DESCRIPTOR_POOL_CREATE_FREE_DESCRIPTOR_SET_BIT;
-        Info.maxSets = 10;
+        Info.maxSets = 100;
         Info.poolSizeCount = static_cast<uint32_t>(std::size(PoolSizes));
         Info.pPoolSizes = PoolSizes;
 
@@ -804,7 +841,11 @@ namespace TecmaEngine   {
     void TecmaVkPipelineSupport::InitPipelineVertexInputState(
         const TecmaGraphicsSettings &GraphicsSettings
     ) {
-        
+        assert(
+            GraphicsSettings.TecmaInputBindings.size() > 0 || 
+            GraphicsSettings.TecmaInputAttributes.size()
+        );
+
         PipelineVertexInputState = VkPipelineVertexInputStateCreateInfo{
             VK_STRUCTURE_TYPE_PIPELINE_VERTEX_INPUT_STATE_CREATE_INFO,
             nullptr,

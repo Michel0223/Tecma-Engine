@@ -118,6 +118,23 @@ namespace TecmaEngine   {
             )   {
                 ShaderName = ShaderName.substr(0, ShaderName.find_first_of('.'));
                 Stage = VK_SHADER_STAGE_VERTEX_BIT;
+
+                ShadersInfo.emplace_back(
+                    VkPipelineShaderStageCreateInfo{
+                        .sType = VK_STRUCTURE_TYPE_PIPELINE_SHADER_STAGE_CREATE_INFO,
+                        .pNext = nullptr,
+                        .flags = 0,
+                        .stage = Stage,
+                        .module = ShadersModules[Index],
+                        .pName = ShaderName.c_str(),
+                        .pSpecializationInfo = nullptr
+                    }
+
+                );
+
+                std::cout << "Shader from: " << PipelineShadersDirectoryPath + "/" + ShaderName + TMA_ENGINE_GLSL_VERT_SPV_EXT << " loaded with success." << std::endl;
+
+                Index++;
             
             }
             else if(
@@ -125,6 +142,23 @@ namespace TecmaEngine   {
             )   {
                 ShaderName = ShaderName.substr(0, ShaderName.find_first_of('.'));
                 Stage = VK_SHADER_STAGE_FRAGMENT_BIT;
+
+                ShadersInfo.emplace_back(
+                    VkPipelineShaderStageCreateInfo{
+                        .sType = VK_STRUCTURE_TYPE_PIPELINE_SHADER_STAGE_CREATE_INFO,
+                        .pNext = nullptr,
+                        .flags = 0,
+                        .stage = Stage,
+                        .module = ShadersModules[Index],
+                        .pName = ShaderName.c_str(),
+                        .pSpecializationInfo = nullptr
+                    }
+
+                );
+
+                std::cout << "Shader from: " << PipelineShadersDirectoryPath + "/" + ShaderName + TMA_ENGINE_GLSL_FRAG_SPV_EXT << " loaded with success." << std::endl;
+
+                Index++;
             
             }
             else if(
@@ -133,25 +167,26 @@ namespace TecmaEngine   {
                 ShaderName = ShaderName.substr(0, ShaderName.find_first_of('.'));
                 Stage = VK_SHADER_STAGE_COMPUTE_BIT;
 
+                ShadersInfo.emplace_back(
+                    VkPipelineShaderStageCreateInfo{
+                        .sType = VK_STRUCTURE_TYPE_PIPELINE_SHADER_STAGE_CREATE_INFO,
+                        .pNext = nullptr,
+                        .flags = 0,
+                        .stage = Stage,
+                        .module = ShadersModules[Index],
+                        .pName = ShaderName.c_str(),
+                        .pSpecializationInfo = nullptr
+                    }
+
+                );
+
+                std::cout << "Shader from: " << PipelineShadersDirectoryPath + "/" + ShaderName + TMA_ENGINE_GLSL_COMP_SPV_EXT << " loaded with success." << std::endl;
+
+                Index++;
+
             }
             else
                 throw std::runtime_error("Failed to identify shader!");
-
-            ShadersInfo.emplace_back(
-                VkPipelineShaderStageCreateInfo{
-                    .sType = VK_STRUCTURE_TYPE_PIPELINE_SHADER_STAGE_CREATE_INFO,
-                    .pNext = nullptr,
-                    .flags = 0,
-                    .stage = Stage,
-                    .module = ShadersModules[Index],
-                    .pName = ShaderName.c_str(),
-                    .pSpecializationInfo = nullptr
-                }
-            );
-
-            std::cout << "Shader from: " << PipelineShadersDirectoryPath + "/" + ShaderName << " loaded with success." << std::endl;
-
-            Index++;
 
         }
 

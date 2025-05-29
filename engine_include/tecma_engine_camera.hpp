@@ -27,6 +27,9 @@ namespace TecmaEngine   {
                 const VkDevice &Device
             );
 
+            void RotateLeft();
+            void MoveBack();
+
             void PushCameraUniformConstant(
                 const VkCommandBuffer &Commandbuffer,
                 const VkPipelineLayout &PipelineLayout
@@ -35,7 +38,6 @@ namespace TecmaEngine   {
         private:
             TecmaCameraSettings CameraSettings;
             TecmaCameraUniformBuffer CameraUniform;
-            TecmaBuffer CameraUniformBuffer;
 
     };
 

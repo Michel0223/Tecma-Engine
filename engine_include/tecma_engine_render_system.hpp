@@ -29,7 +29,12 @@ namespace TecmaEngine   {
             void RenderFrame(
                 const VkDevice &Device,
                 const VkQueue &BaseRenderQueue,
-                const TecmaVkSwapchainSupport &SwapchainSupport
+                const VkPhysicalDevice &PhysicalDevice,
+                const VkSurfaceKHR &Surface,
+                const TecmaGraphicsSettings &GraphicsSettings,
+                const VkPhysicalDeviceMemoryProperties &MemoryProperties,
+                TecmaVkSwapchainSupport &SwapchainSupport,
+                const std::vector<uint32_t> &Indices
             );
 
         private:
@@ -42,9 +47,14 @@ namespace TecmaEngine   {
             TecmaModel* Model;
 
             uint32_t CurrentFrameIndex = 0;
+            VkResult FrameResult = VK_SUCCESS;
 
             VkViewport CurrentViewport;
             VkRect2D CurrentScissor;
+
+            void UpdateViewportAndScissor(
+                const TecmaVkSwapchainSupport &SwapchainSupport
+            );
 
             void AllocateCommandbuffers(
                 const VkDevice &Device,

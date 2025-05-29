@@ -19,12 +19,13 @@ namespace TecmaEngine   {
             const VkSwapchainKHR &GetSwapchain() const;
             const VkRenderPass &GetRenderPass() const;
             const std::vector<VkFramebuffer> &GetFramebuffers() const;
+            const VkFramebuffer &GetCurrentFramebuffer() const;
 
             void CleanTecmaSwapchainClass(
                 const VkDevice &Device
             );
 
-            void AcquireNextSwaochainImage(
+            const VkResult AcquireNextSwaochainImage(
                 const VkDevice &Device,
                 const uint32_t &CurrentFrameIndex
             );
@@ -36,7 +37,7 @@ namespace TecmaEngine   {
                 const uint32_t &CurrentFrameIndex
             );
 
-            void PresentQueue(
+            const VkResult PresentQueue(
                 const VkDevice &Device,
                 const VkQueue &Queue,
                 const uint32_t &CurrentFrameIndex
@@ -45,6 +46,16 @@ namespace TecmaEngine   {
             void PipelineBarrier(
                 const VkDevice &Device,
                 const VkCommandBuffer &Commandbuffer
+            );
+
+            void RecreateSwapchain(
+                const VkDevice &Device,
+                const VkPhysicalDevice &PhysicalDevice,
+                const VkSurfaceKHR &Surface,
+                const TecmaGraphicsSettings &GraphicsSettings,
+                const VkPhysicalDeviceMemoryProperties &MemoryProperties,
+                TecmaVkSwapchainSupport &SwapchainSupport,
+                const std::vector<uint32_t> &Indices
             );
 
         private:

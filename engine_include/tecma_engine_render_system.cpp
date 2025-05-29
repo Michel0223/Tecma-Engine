@@ -32,25 +32,18 @@ namespace TecmaEngine   {
             MainPipelineShadersPath
         );
 
-        CurrentViewport.x = 0.0f;
-        CurrentViewport.y = 0.0f;
-        CurrentViewport.width = static_cast<float>(SwapchainSupport.Capabilities.currentExtent.width);
-        CurrentViewport.height = static_cast<float>(SwapchainSupport.Capabilities.currentExtent.height);
-        CurrentViewport.minDepth = 0.0f;
-        CurrentViewport.maxDepth = 1.0f;
-
-        CurrentScissor.offset = {0, 0};
-        CurrentScissor.extent.width = static_cast<uint32_t>(SwapchainSupport.Capabilities.currentExtent.width);
-        CurrentScissor.extent.height = static_cast<uint32_t>(SwapchainSupport.Capabilities.currentExtent.height);
+        UpdateViewportAndScissor(
+            SwapchainSupport
+        );
 
         Player = new TecmaCamera(
             Device,
             PhysicalDevice,
             PhysicalDeviceInformations.PhysicalDeviceMemoryProperties,
             Indices,
+            {1,1,1},
             {0,0,0},
-            {0,0,0},
-            90,
+            90.0f,
             1000.0f,
             0.01f,
             (CurrentViewport.width / CurrentViewport.height)
@@ -70,6 +63,22 @@ namespace TecmaEngine   {
         );
 
         std::cout << "Created TecmaRenderSystem class with success." << std::endl;
+
+    }
+
+    void TecmaRenderSystem::UpdateViewportAndScissor(
+        const TecmaVkSwapchainSupport &SwapchainSupport
+    )   {
+        CurrentViewport.x = 0.0f;
+        CurrentViewport.y = 0.0f;
+        CurrentViewport.width = static_cast<float>(SwapchainSupport.Capabilities.currentExtent.width);
+        CurrentViewport.height = static_cast<float>(SwapchainSupport.Capabilities.currentExtent.height);
+        CurrentViewport.minDepth = 0.0f;
+        CurrentViewport.maxDepth = 1.0f;
+
+        CurrentScissor.offset = {0, 0};
+        CurrentScissor.extent.width = static_cast<uint32_t>(SwapchainSupport.Capabilities.currentExtent.width);
+        CurrentScissor.extent.height = static_cast<uint32_t>(SwapchainSupport.Capabilities.currentExtent.height);
 
     }
 
@@ -127,24 +136,87 @@ namespace TecmaEngine   {
     void TecmaRenderSystem::RenderFrame(
         const VkDevice &Device,
         const VkQueue &BaseRenderQueue,
-        const TecmaVkSwapchainSupport &SwapchainSupport
+        const VkPhysicalDevice &PhysicalDevice,
+        const VkSurfaceKHR &Surface,
+        const TecmaGraphicsSettings &GraphicsSettings,
+        const VkPhysicalDeviceMemoryProperties &MemoryProperties,
+        TecmaVkSwapchainSupport &SwapchainSupport,
+        const std::vector<uint32_t> &Indices
     )   {
-        for(int i = 0; i < TMA_ENGINE_MAX_FRAMES_IN_FLIGHT; i++)    {
-            Swapchain->AcquireNextSwaochainImage(
+        Player->MoveBack();
+
+        if(FrameResult == VK_SUCCESS)   {
+            FrameResult = Swapchain->AcquireNextSwaochainImage(
                 Device,
                 CurrentFrameIndex
             );
-
-            BeginFrame(
-                Device,
-                SwapchainSupport
-            );
-
-            EndFrame(
-                Device,
-                BaseRenderQueue
-            );
-
+            if(
+                FrameResult
+                ==
+                VK_ERROR_OUT_OF_DATE_KHR 
+            )   {
+                Swapchain->RecreateSwapchain(
+                    Device,
+                    PhysicalDevice,
+                    Surface,
+                    GraphicsSettings,
+                    MemoryProperties,
+                    SwapchainSupport,
+                    Indices
+                );
+                std::cout << 
+                    SwapchainSupport.Capabilities.currentExtent.width << 
+                    " " << 
+                    SwapchainSupport.Capabilities.currentExtent.height << 
+                std::endl;
+                UpdateViewportAndScissor(
+                    SwapchainSupport
+                );
+                FrameResult = VK_SUCCESS;
+                return;
+            }
+            else if(
+                FrameResult == VK_SUCCESS 
+            )   {
+                BeginFrame(
+                    Device,
+                    SwapchainSupport
+                );
+            
+                EndFrame(
+                    Device,
+                    BaseRenderQueue
+                );
+                if(
+                    FrameResult
+                    ==
+                    VK_ERROR_OUT_OF_DATE_KHR ||
+                    FrameResult
+                    ==
+                    VK_SUBOPTIMAL_KHR
+                ) {
+                    Swapchain->RecreateSwapchain(
+                        Device,
+                        PhysicalDevice,
+                        Surface,
+                        GraphicsSettings,
+                        MemoryProperties,
+                        SwapchainSupport,
+                        Indices
+                    );
+                
+                    UpdateViewportAndScissor(
+                        SwapchainSupport
+                    );
+                
+                    FrameResult = VK_SUCCESS;
+                
+                    return;
+                
+                }
+            
+                CurrentFrameIndex = (CurrentFrameIndex + 1) % TMA_ENGINE_MAX_FRAMES_IN_FLIGHT;
+            }
         }
 
     }
@@ -153,7 +225,6 @@ namespace TecmaEngine   {
         const VkDevice &Device,
         const TecmaVkSwapchainSupport           &SwapchainSupport
     )    {  
-        VkCommandBufferInheritanceInfo          InheritanceInfo{};
         VkCommandBufferBeginInfo                CommandBufferBeginInfo{};
         VkClearValue                            ClearValues[2];
         VkRenderPassBeginInfo                   RenderPassBeginInfo{};
@@ -164,6 +235,15 @@ namespace TecmaEngine   {
         CommandBufferBeginInfo.pInheritanceInfo = nullptr;
 
         if(
+            vkResetCommandBuffer(
+                Commandbuffers[CurrentFrameIndex], 
+                0
+            )
+            !=
+            VK_SUCCESS
+        ) throw std::runtime_error("Failed to reset VkCommandBuffer!");
+
+        if(
             vkBeginCommandBuffer(
                 Commandbuffers[CurrentFrameIndex],
                 &CommandBufferBeginInfo
@@ -172,18 +252,19 @@ namespace TecmaEngine   {
             VK_SUCCESS
         ) throw std::runtime_error("Failed to begin VkCommandBuffer");
 
-        ClearValues[0].color                    = {0.01f, 0.01f, 0.01f, 1.0f};
-        ClearValues[1].depthStencil             = {1.0f, 0};
+        ClearValues[0].color                            = {1.0f, 1.0f, 0.0f, 1.0f};
+        ClearValues[1].depthStencil                     = {1.0f, 0};
 
-        RenderPassBeginInfo.sType               = VK_STRUCTURE_TYPE_RENDER_PASS_BEGIN_INFO;
-        RenderPassBeginInfo.pNext               = nullptr;
-        RenderPassBeginInfo.renderPass          = Swapchain->GetRenderPass();
-        RenderPassBeginInfo.framebuffer         = Swapchain->GetFramebuffers()[CurrentFrameIndex];
-        RenderPassBeginInfo.renderArea.offset.x = 0;
-        RenderPassBeginInfo.renderArea.offset.y = 0;
-        RenderPassBeginInfo.renderArea.extent   = SwapchainSupport.Capabilities.currentExtent;
-        RenderPassBeginInfo.pClearValues        = ClearValues;
-        RenderPassBeginInfo.clearValueCount     = sizeof(ClearValues) / sizeof(VkClearValue);
+        RenderPassBeginInfo.sType                       = VK_STRUCTURE_TYPE_RENDER_PASS_BEGIN_INFO;
+        RenderPassBeginInfo.pNext                       = nullptr;
+        RenderPassBeginInfo.renderPass                  = Swapchain->GetRenderPass();
+        RenderPassBeginInfo.framebuffer                 = Swapchain->GetCurrentFramebuffer();
+        RenderPassBeginInfo.renderArea.offset.x         = 0;
+        RenderPassBeginInfo.renderArea.offset.y         = 0;
+        RenderPassBeginInfo.renderArea.extent.width     = SwapchainSupport.Capabilities.currentExtent.width;
+        RenderPassBeginInfo.renderArea.extent.height    = SwapchainSupport.Capabilities.currentExtent.height;
+        RenderPassBeginInfo.pClearValues                = ClearValues;
+        RenderPassBeginInfo.clearValueCount             = sizeof(ClearValues) / sizeof(VkClearValue);
 
         vkCmdBeginRenderPass(
             Commandbuffers[CurrentFrameIndex],
@@ -191,22 +272,9 @@ namespace TecmaEngine   {
             VK_SUBPASS_CONTENTS_INLINE
         );
 
-            // MainPipeline->BindPipeline(
-            //     Commandbuffers[CurrentFrameIndex]
-            // );
-            // MainPipeline->BindDescriptorSets(
-            //     Commandbuffers[CurrentFrameIndex]
-            // );
-            // Player->PushCameraUniformConstant(
-            //     Commandbuffers[CurrentFrameIndex],
-            //     MainPipeline->GetPipelineLayout()
-            // );
-            // Model->BindModelVertices(
-            //     Commandbuffers[CurrentFrameIndex]
-            // );
-            // Model->BindModelIndices(
-            //     Commandbuffers[CurrentFrameIndex]
-            // );
+            MainPipeline->BindPipeline(
+                Commandbuffers[CurrentFrameIndex]
+            );
 
             vkCmdSetViewport(
                 Commandbuffers[CurrentFrameIndex], 
@@ -222,14 +290,36 @@ namespace TecmaEngine   {
                 &CurrentScissor
             );
 
-            // vkCmdDrawIndexed(
+            MainPipeline->BindDescriptorSets(
+                Commandbuffers[CurrentFrameIndex]
+            );
+            Player->PushCameraUniformConstant(
+                Commandbuffers[CurrentFrameIndex],
+                MainPipeline->GetPipelineLayout()
+            );
+            Model->BindModelVertices(
+                Commandbuffers[CurrentFrameIndex]
+            );
+            Model->BindModelIndices(
+                Commandbuffers[CurrentFrameIndex]
+            );
+
+            // vkCmdDraw(
             //     Commandbuffers[CurrentFrameIndex], 
-            //     Model->GetIndices().size(), 
+            //     3, 
             //     1, 
-            //     0, 
             //     0, 
             //     0
             // );
+
+            vkCmdDrawIndexed(
+                Commandbuffers[CurrentFrameIndex], 
+                Model->GetIndices().size(), 
+                1, 
+                0, 
+                0, 
+                0
+            );
 
         vkCmdEndRenderPass(
             Commandbuffers[CurrentFrameIndex]
@@ -257,13 +347,11 @@ namespace TecmaEngine   {
             CurrentFrameIndex
         );
 
-        Swapchain->PresentQueue(
+        FrameResult = Swapchain->PresentQueue(
             Device,
             Queue,
             CurrentFrameIndex
         );
-
-        CurrentFrameIndex = (CurrentFrameIndex + 1) % TMA_ENGINE_MAX_FRAMES_IN_FLIGHT;
 
     }
 

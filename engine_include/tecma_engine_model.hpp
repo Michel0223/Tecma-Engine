@@ -14,7 +14,7 @@ namespace TecmaEngine   {
             );
 
             const std::vector<TecmaVertex> &GetVertices() const;
-            const std::vector<std::vector<int>> &GetIndices() const;
+            const std::vector<uint16_t> &GetIndices() const;
 
             void CleanModelClass(
                 const VkDevice &Device
@@ -32,13 +32,20 @@ namespace TecmaEngine   {
             TecmaBuffer IndexBuffer;
 
             std::vector<TecmaVertex> Vertices;
-            std::vector<std::vector<int>> Indices;
+            std::vector<uint16_t> Indices;
 
             void HelloTriangle(
                 const VkDevice &Device, 
                 const VkPhysicalDevice &PhysicalDevce, 
                 const VkPhysicalDeviceMemoryProperties &MemoryProperties, 
                 const std::vector<uint32_t> &UsedFamilyIndices
+            );
+
+            void HelloCube(
+                const VkDevice &Device, 
+                const VkPhysicalDevice &PhysicalDevce, 
+                const VkPhysicalDeviceMemoryProperties &MemoryProperties, 
+                const std::vector<uint32_t> &UsedFamilyIndices    
             );
 
     };

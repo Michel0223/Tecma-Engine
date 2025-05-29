@@ -14,6 +14,9 @@ namespace TecmaEngine   {
             const int &GetWidth() const;
             const int &GetHeight() const;
 
+            void CleanWindowClass();
+            bool WasWindowResized();
+
         private:
             GLFWwindow* Window;
             int CurrentWindowWidth;

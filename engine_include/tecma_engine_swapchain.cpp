@@ -52,6 +52,7 @@ namespace TecmaEngine   {
     const VkSwapchainKHR &TecmaSwapchain::GetSwapchain() const { return Swapchain; }
     const VkRenderPass &TecmaSwapchain::GetRenderPass() const { return RenderPass; }
     const std::vector<VkFramebuffer> &TecmaSwapchain::GetFramebuffers() const { return Framebuffers; }
+    const VkFramebuffer &TecmaSwapchain::GetCurrentFramebuffer() const { return Framebuffers[CurrentImageIndex]; }
 
     void TecmaSwapchain::CleanTecmaSwapchainClass(
         const VkDevice &Device
@@ -130,13 +131,33 @@ namespace TecmaEngine   {
 
     }
 
-    void TecmaSwapchain::AcquireNextSwaochainImage(
+    const VkResult TecmaSwapchain::AcquireNextSwaochainImage(
         const VkDevice &Device,
         const uint32_t &CurrentFrameIndex
     )   {
-        vkWaitForFences(Device, 1, &FencesInFlight[CurrentFrameIndex], VK_TRUE, UINT64_MAX);
+        if(
+            vkWaitForFences(
+                Device, 
+                1, 
+                &FencesInFlight[CurrentFrameIndex], 
+                VK_TRUE, 
+                UINT64_MAX
+            )
+            !=
+            VK_SUCCESS
+        ) throw std::runtime_error("Failed to wait for VkFence!");
 
-        VkResult Result = vkAcquireNextImageKHR(
+        if(
+            vkResetFences(
+                Device, 
+                1, 
+                &FencesInFlight[CurrentFrameIndex]
+            )
+            !=
+            VK_SUCCESS
+        ) throw std::runtime_error("Failed to reset VkFence!");
+
+        const VkResult Result = vkAcquireNextImageKHR(
             Device,
             Swapchain,
             UINT64_MAX,
@@ -145,16 +166,7 @@ namespace TecmaEngine   {
             &CurrentImageIndex
         );
 
-        if(
-            Result
-            !=
-            VK_SUCCESS && 
-            Result
-            !=
-            VK_SUBOPTIMAL_KHR
-        ) throw std::runtime_error("Could not acquire next swapchain VkImage!");
-
-        vkResetFences(Device, 1, &FencesInFlight[CurrentFrameIndex]);
+        return Result;
 
     }
 
@@ -190,9 +202,17 @@ namespace TecmaEngine   {
             VK_SUCCESS
         ) throw std::runtime_error("Failed to submit VkQueue!");
 
+        if(
+            vkQueueWaitIdle(
+                Queue
+            )
+            !=
+            VK_SUCCESS
+        ) throw std::runtime_error("failed to wait for VkQueue!");
+
     }
 
-    void TecmaSwapchain::PresentQueue(
+    const VkResult TecmaSwapchain::PresentQueue(
         const VkDevice &Device,
         const VkQueue &Queue,
         const uint32_t &CurrentFrameIndex
@@ -210,14 +230,12 @@ namespace TecmaEngine   {
         Info.waitSemaphoreCount = 1;
         Info.pWaitSemaphores = SignalSemaphores;
 
-        if(
-            vkQueuePresentKHR(
-                Queue,
-                &Info
-            )
-            !=
-            VK_SUCCESS
-        ) throw std::runtime_error("Failed to present VkQueue!");
+        const VkResult Result = vkQueuePresentKHR(
+            Queue,
+            &Info
+        );
+
+        return Result;
 
     }
 
@@ -251,6 +269,164 @@ namespace TecmaEngine   {
             nullptr,
             1, 
             &Barrier
+        );
+
+    }
+
+    void TecmaSwapchain::RecreateSwapchain(
+        const VkDevice &Device,
+        const VkPhysicalDevice &PhysicalDevice,
+        const VkSurfaceKHR &Surface,
+        const TecmaGraphicsSettings &GraphicsSettings,
+        const VkPhysicalDeviceMemoryProperties &MemoryProperties,
+        TecmaVkSwapchainSupport &SwapchainSupport,
+        const std::vector<uint32_t> &Indices
+    )   {
+        vkDeviceWaitIdle(Device);
+
+        for(auto& Framebuffer : Framebuffers)
+            vkDestroyFramebuffer(
+                Device,
+                Framebuffer,
+                nullptr
+            );
+
+        for(int i = 0; i < DepthImages.size(); i++) {
+            vkDestroyImage(
+                Device,
+                DepthImages[i],
+                nullptr
+            );
+
+            vkDestroyImageView(
+                Device,
+                DepthImagesViews[i],
+                nullptr
+            );
+
+            vkFreeMemory(
+                Device,
+                DepthImagesMemory[i],
+                nullptr
+            );
+
+        }
+
+        for(int i = 0; i < TMA_ENGINE_MAX_FRAMES_IN_FLIGHT; i++)    {
+            vkDestroyFence(
+                Device,
+                FencesInFlight[i],
+                nullptr
+            );
+
+            vkDestroySemaphore(
+                Device,
+                ImageAvailableSemaphores[i],
+                nullptr
+            );
+
+            vkDestroySemaphore(
+                Device,
+                RenderFinishedSemaphores[i],
+                nullptr
+            );
+
+        }
+
+        vkDestroyRenderPass(
+            Device,
+            RenderPass,
+            nullptr
+        );
+        
+        for(auto& ImageView : SwapchainImagesViews) 
+            vkDestroyImageView(
+                Device,
+                ImageView,
+                nullptr
+            );
+
+        VkSwapchainKHR NewSwapchain = VK_NULL_HANDLE;
+
+        SwapchainSupport.UpdateCapabilities(
+            PhysicalDevice,
+            Surface
+        );
+
+        VkSwapchainCreateInfoKHR Info{};
+
+        Info.sType = VK_STRUCTURE_TYPE_SWAPCHAIN_CREATE_INFO_KHR;
+        Info.pNext = nullptr;
+        Info.flags = 0;
+        Info.imageSharingMode = VK_SHARING_MODE_CONCURRENT;
+        Info.clipped = VK_TRUE;
+        Info.imageUsage = VK_IMAGE_USAGE_COLOR_ATTACHMENT_BIT;
+        Info.imageArrayLayers = 1;
+        Info.oldSwapchain = Swapchain;
+        Info.surface = Surface;
+        Info.imageColorSpace = TMA_ENGINE_USING_VK_COLOR_SPACE;
+        Info.imageFormat = TMA_ENGINE_USING_VK_FORMAT;
+        Info.queueFamilyIndexCount = static_cast<uint32_t>(Indices.size());
+        Info.pQueueFamilyIndices = Indices.data();
+        Info.presentMode = SwapchainSupport.PresentMode;
+
+        Info.imageExtent.width = SwapchainSupport.Capabilities.currentExtent.width;
+        Info.imageExtent.height = SwapchainSupport.Capabilities.currentExtent.height;
+        Info.preTransform = SwapchainSupport.Capabilities.currentTransform;
+        Info.minImageCount = static_cast<uint32_t>(SwapchainSupport.Capabilities.minImageCount + 1);
+
+        if(SwapchainSupport.Capabilities.supportedCompositeAlpha & VK_COMPOSITE_ALPHA_OPAQUE_BIT_KHR) { Info.compositeAlpha = VK_COMPOSITE_ALPHA_OPAQUE_BIT_KHR; }
+        else if(SwapchainSupport.Capabilities.supportedCompositeAlpha & VK_COMPOSITE_ALPHA_PRE_MULTIPLIED_BIT_KHR) { Info.compositeAlpha = VK_COMPOSITE_ALPHA_PRE_MULTIPLIED_BIT_KHR; }
+        else if(SwapchainSupport.Capabilities.supportedCompositeAlpha & VK_COMPOSITE_ALPHA_POST_MULTIPLIED_BIT_KHR) { Info.compositeAlpha = VK_COMPOSITE_ALPHA_POST_MULTIPLIED_BIT_KHR; }
+        else if(SwapchainSupport.Capabilities.supportedCompositeAlpha & VK_COMPOSITE_ALPHA_INHERIT_BIT_KHR) { Info.compositeAlpha = VK_COMPOSITE_ALPHA_INHERIT_BIT_KHR; }
+
+        if(
+            vkCreateSwapchainKHR(
+                Device,
+                &Info,
+                nullptr,
+                &NewSwapchain
+            )
+            !=
+            VK_SUCCESS ||
+            NewSwapchain 
+            == 
+            VK_NULL_HANDLE
+        ) throw std::runtime_error("Failed to recreate VkSwapchainKHR!");
+
+        vkDestroySwapchainKHR(
+            Device,
+            Swapchain,
+            nullptr
+        );
+
+        Swapchain = NewSwapchain;
+
+        CreateSwapchainImagesViews(
+            Device
+        );
+
+        CreateRenderPass(
+            Device,
+            SwapchainSupport
+        );
+
+        CreateDepthResources(
+            Device,
+            PhysicalDevice,
+            SwapchainSupport,
+            GraphicsSettings,
+            MemoryProperties,
+            Indices
+        );
+
+        CreateSynchronizationObjects(
+            Device
+        );
+
+        CreateFramebuffers(
+            Device,
+            SwapchainSupport
         );
 
     }
@@ -388,7 +564,7 @@ namespace TecmaEngine   {
         Info.pAttachments = SwapchainSupport.RenderPassAttachmentsDescriptions.data();
         Info.pDependencies = SwapchainSupport.RenderPassSubpassDependencies.data();
         Info.pSubpasses = SwapchainSupport.RenderPassSubpassDescriptions.data();
-        
+
         if(
             vkCreateRenderPass(
                 Device,
@@ -415,7 +591,7 @@ namespace TecmaEngine   {
 
         FenceInfo.sType = VK_STRUCTURE_TYPE_FENCE_CREATE_INFO;
         FenceInfo.pNext = nullptr;
-        FenceInfo.flags = VK_FENCE_CREATE_SIGNALED_BIT;;
+        FenceInfo.flags = VK_FENCE_CREATE_SIGNALED_BIT;
 
         SemaphoreInfo.sType = VK_STRUCTURE_TYPE_SEMAPHORE_CREATE_INFO;
         SemaphoreInfo.pNext = nullptr;

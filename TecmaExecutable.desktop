@@ -1,0 +1,8 @@
+[Desktop Entry]
+Name=Tecma Engine
+Comment=Mój silnik graficzny
+Exec=env DISPLAY=:0 "/home/michel0223/Pulpit/Tecma Engine/app"
+Icon=utilities-terminal
+Terminal=false
+Type=Application
+Categories=Development;

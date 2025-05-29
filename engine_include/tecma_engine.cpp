@@ -36,7 +36,7 @@ namespace TecmaEngine   {
             Device->GetSurface()
         );
 
-        const std::string MainPipelineShadersPath = "/home/michel0223/Pulpit/Tecma Engine/shaders/Main/";
+        const std::string MainPipelineShadersPath = "/home/michel0223/Pulpit/Tecma Engine/shaders/Main";
 
         RenderSystem = std::make_unique<TecmaRenderSystem>(
             Device->GetDevice(),
@@ -61,6 +61,7 @@ namespace TecmaEngine   {
             Device->GetDevice()
         );
         Device->CleanUpTecmaDevice();
+        Window->CleanWindowClass();
 
         RenderSystem.release();
         Device.release();
@@ -72,11 +73,12 @@ namespace TecmaEngine   {
     }
 
     void Tecma::RunApplication()   {
-        int AverageFps = 0;
-        float Time = 0;
-
         while(TecmaEngineRunning)   {
             glfwPollEvents();
+
+            if(
+                glfwWindowShouldClose(Window->GetWindow())
+            )  TecmaEngineRunning = false;
 
             RenderSystem->RenderFrame(
                 Device->GetDevice(),
@@ -84,7 +86,12 @@ namespace TecmaEngine   {
                     TMA_ENGINE_GRAPHICS_QUEUE_FAMILIES, 
                     TMA_ENGINE_GRAPHICS_QUEUE_BASE_RENDER_INDEX
                 ),
-                Core->GetSwapchainSupport()
+                Device->GetPhysicalDevice(),
+                Device->GetSurface(),
+                Core->GetGraphicsSettings(),
+                Core->GetPhysicalDeviceInformations().PhysicalDeviceMemoryProperties,
+                Core->GetSwapchainSupport(),
+                Device->GetQueueFamilies().GetQueueFamilyIndices()
             );
 
         }

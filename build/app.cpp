@@ -3,8 +3,8 @@
 using namespace TecmaEngine;
 
 #define TECMA_APP_MAJOR 1
-#define TECMA_APP_MINOR 0
-#define TECMA_APP_PATCH 0
+#define TECMA_APP_MINOR 2
+#define TECMA_APP_PATCH 2
 #define TECMA_APP_NAME "Tecma App Demo"
 
 int main()  {

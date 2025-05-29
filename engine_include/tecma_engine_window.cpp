@@ -13,6 +13,38 @@ namespace TecmaEngine   {
     const int &TecmaWindow::GetWidth() const { return CurrentWindowWidth; }
     const int &TecmaWindow::GetHeight() const { return CurrentWindowHeight; }
 
+    void TecmaWindow::CleanWindowClass()    {
+        glfwDestroyWindow(Window);
+        glfwTerminate();
+
+        std::cout << "Destroyed TecmaWindow class with success" << std::endl;
+
+    }
+
+    bool TecmaWindow::WasWindowResized() {
+        int FramebufferWidth = 0;
+        int FramebufferHeight = 0;
+
+        glfwGetFramebufferSize(
+            Window,
+            &FramebufferWidth,
+            &FramebufferHeight
+        );
+
+        if(
+            FramebufferWidth != CurrentWindowWidth ||
+            FramebufferHeight != CurrentWindowHeight
+        )   {
+            CurrentWindowWidth = FramebufferWidth;
+            CurrentWindowHeight = FramebufferHeight;
+            return true;
+
+        }
+
+        return false;
+
+    }
+
     void TecmaWindow::CreateWindow(
         const char* WindowTitle
     )  {
