@@ -10,6 +10,7 @@ namespace TecmaEngine   {
                 const VkDevice &Device,
                 const VkPhysicalDevice &PhysicalDevice,
                 const VkPhysicalDeviceMemoryProperties &PhysicalDeviceMemoryProperties,
+                GLFWwindow* &Window,
                 const std::vector<uint32_t> &Indices,
                 const glm::vec3 CameraPosition,
                 const glm::vec3 CameraRotation,
@@ -19,24 +20,30 @@ namespace TecmaEngine   {
                 const float AspectRatio
             );
 
-            const TecmaCameraSettings &GetCameraSettings() const;
+            TecmaCameraSettings &GetCameraSettings();
             const TecmaCameraUniformBuffer &GetCameraUniform() const;
-            const TecmaBuffer &GetCameraUniformBuffer() const;
+            const TecmaCameraControls &GetCameraControls() const;
 
             void CleanCameraClass(
                 const VkDevice &Device
             );
-
-            void RotateLeft();
-            void MoveBack();
 
             void PushCameraUniformConstant(
                 const VkCommandBuffer &Commandbuffer,
                 const VkPipelineLayout &PipelineLayout
             );
 
+            static void ControlCamera(
+                GLFWwindow* Window, 
+                int Key, 
+                int Scancode, 
+                int Action, 
+                int Mods
+            );
+
         private:
             TecmaCameraSettings CameraSettings;
+            TecmaCameraControls CameraControls;
             TecmaCameraUniformBuffer CameraUniform;
 
     };

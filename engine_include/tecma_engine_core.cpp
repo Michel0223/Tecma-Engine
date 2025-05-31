@@ -154,6 +154,26 @@ namespace TecmaEngine   {
         throw std::runtime_error("Failed to find suitable memory type!");
     }
 
+    float Convexity2D(
+        glm::vec2 V1,
+        glm::vec2 V2
+    )   {
+        return V1.x * V2.y - V1.y * V2.x;
+
+    }
+
+    bool IsPoint2DInTriangle2D(
+        glm::vec2 Suspect,
+        std::tuple<glm::vec2, glm::vec2, glm::vec2> Triangle
+    )   {
+        float W1 = Convexity2D(std::get<1>(Triangle) - std::get<0>(Triangle), Suspect - std::get<0>(Triangle));
+        float W2 = Convexity2D(std::get<2>(Triangle) - std::get<1>(Triangle), Suspect - std::get<1>(Triangle));
+        float W3 = Convexity2D(std::get<0>(Triangle) - std::get<2>(Triangle), Suspect - std::get<2>(Triangle));
+
+        return (W1 >= 0 && W2 >= 0 && W3 >= 0) || (W1 <= 0 && W2 <= 0 && W3 <= 0);
+
+    }
+
     void TecmaCore::InitPresentMode(
         const VkPhysicalDevice &PhysicalDevice,
         const VkSurfaceKHR &Surface
@@ -385,9 +405,9 @@ namespace TecmaEngine   {
 
         TecmaDepthClampEnable = VK_FALSE;
         TecmaRasterizerDiscardEnable = VK_FALSE;
-        TecmaPolygonMode = VK_POLYGON_MODE_FILL;
+        TecmaPolygonMode = VK_POLYGON_MODE_LINE;
         TecmaCullMode = VK_CULL_MODE_NONE;
-        TecmaFrontFace = VK_FRONT_FACE_COUNTER_CLOCKWISE;
+        TecmaFrontFace =  VK_FRONT_FACE_COUNTER_CLOCKWISE;
         TecmaDepthBiasEnable = VK_FALSE;
         TecmaDepthBiasConstantFactor = 0.0f;
         TecmaDepthBiasClamp = 0.0f;
@@ -436,7 +456,6 @@ namespace TecmaEngine   {
         const glm::vec3 &CameraPosition,
         const glm::vec3 &CameraRotation
     )   {
-        const glm::vec3 WorldUp = {0.0f, 1.0f, 0.0f};
         const glm::vec3 CameraForward = glm::normalize(glm::vec3{
             glm::cos(glm::radians(CameraRotation.x)) * glm::cos(glm::radians(CameraRotation.y)),
             glm::sin(glm::radians(CameraRotation.x)),
@@ -447,7 +466,7 @@ namespace TecmaEngine   {
         TecmaCameraViewMatrix = glm::lookAt(
             CameraPosition,
             CameraTarget,
-            WorldUp
+            TMA_ENGINE_WORLD_UP
         );
 
     }
@@ -465,7 +484,38 @@ namespace TecmaEngine   {
             CameraFar
         );
 
+        TecmaCameraProjectionMatrix[1][1] *= -1;
+
     }
+
+    TecmaCameraControls::TecmaCameraControls()  {
+        MoveForward = GLFW_KEY_W;
+        MoveLeft = GLFW_KEY_A;
+        MoveRight = GLFW_KEY_D;
+        MoveBackward = GLFW_KEY_S;
+        MoveUp = GLFW_KEY_SPACE;
+        MoveDown = GLFW_KEY_LEFT_SHIFT;
+        RotateUp = GLFW_KEY_UP;
+        RotateLeft = GLFW_KEY_LEFT;
+        RotateRight = GLFW_KEY_RIGHT;
+        RotateDown = GLFW_KEY_DOWN;
+        RollLeft = GLFW_KEY_J;
+        RollRight = GLFW_KEY_K;
+
+    }
+
+    const int &TecmaCameraControls::GetMoveForward() const { return MoveForward; }
+    const int &TecmaCameraControls::GetMoveLeft() const { return MoveLeft; }
+    const int &TecmaCameraControls::GetMoveRight() const { return MoveRight; }
+    const int &TecmaCameraControls::GetMoveBackward() const { return MoveBackward; }
+    const int &TecmaCameraControls::GetMoveUp() const { return MoveUp; }
+    const int &TecmaCameraControls::GetMoveDown() const { return MoveDown; }
+    const int &TecmaCameraControls::GetRotateUp() const { return RotateUp; }
+    const int &TecmaCameraControls::GetRotateLeft() const { return RotateLeft; }
+    const int &TecmaCameraControls::GetRotateRight() const { return RotateRight; }
+    const int &TecmaCameraControls::GetRotateDown() const { return RotateDown; }
+    const int &TecmaCameraControls::GetRollLeft() const { return RollLeft; }
+    const int &TecmaCameraControls::GetRollRight() const { return RollRight; }
 
     const std::vector<VkVertexInputBindingDescription> TecmaVertex::InitTecmaInputBindings() {
         return {

@@ -9,7 +9,7 @@ namespace TecmaEngine   {
     }
 
 
-    GLFWwindow* TecmaWindow::GetWindow() { return Window; }
+    GLFWwindow* &TecmaWindow::GetWindow() { return Window; }
     const int &TecmaWindow::GetWidth() const { return CurrentWindowWidth; }
     const int &TecmaWindow::GetHeight() const { return CurrentWindowHeight; }
 

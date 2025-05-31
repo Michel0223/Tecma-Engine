@@ -19,7 +19,8 @@ namespace TecmaEngine   {
                 const TecmaVkPhysicalDeviceInformations &PhysicalDeviceInformations,
                 const TecmaGraphicsSettings &GraphicsSettings,
                 const std::vector<uint32_t> &Indices,
-                const std::string &MainPipelineShadersPath
+                const std::string &MainPipelineShadersPath,
+                GLFWwindow* &Window
             );
 
             void CleanRenderSystemClass(

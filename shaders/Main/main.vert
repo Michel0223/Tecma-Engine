@@ -14,19 +14,16 @@ layout(push_constant) uniform TecmaCameraUniformBuffer {
 layout(location = 0) out vec3 fragColor;
 
 void main() {
-    mat4 MVP = 
-        camera_ubo.TecmaCameraModelMatrix  *
-        camera_ubo.TecmaCameraViewMatrix   *
-        camera_ubo.TecmaCameraProjectionMatrix;
+    mat4 PVM = 
+        camera_ubo.TecmaCameraProjectionMatrix  *
+        camera_ubo.TecmaCameraViewMatrix        *
+        camera_ubo.TecmaCameraModelMatrix;
 
-    gl_Position = MVP * vec4(
+    gl_Position = PVM * vec4(
         TecmaVertexPosition,
         1.0
     );
-    fragColor = vec3(
-        camera_ubo.TecmaCameraViewMatrix[2][0], 
-        camera_ubo.TecmaCameraViewMatrix[2][1], 
-        camera_ubo.TecmaCameraViewMatrix[2][2]
-    );
+
+    fragColor = vec3(1.0, 0.0, 1.0);
 
 }

@@ -68,9 +68,13 @@ namespace TecmaEngine   {
 #define TMA_ENGINE_MIN_WINDOW_WIDTH                                             600
 #define TMA_ENGINE_MIN_WINDOW_HEIGHT                                            300
 #define TMA_ENGINE_MAX_FRAMES_IN_FLIGHT                                         5
-#define TMA_ENGINE_STEP_SIZE                                                    0.01
 
-#define TMA_ENGINE_FRAME_DELTA_TIME                                             0.016666f // 60 fps per second
+#define TMA_ENGINE_FRAME_DELTA_TIME                                             0.016666 // 60 fps per second
+
+#define TMA_ENGINE_CAMERA_ROTATION_UNIT                                         1.0f
+#define TMA_ENGINE_CAMERA_MOVEMENT_UNIT                                         0.2f
+
+#define TMA_ENGINE_WORLD_UP                                                     glm::vec3(0.0, 1.0, 0.0)
 
 #define TMA_ENGINE_USING_VK_COLOR_SPACE                                         VK_COLOR_SPACE_SRGB_NONLINEAR_KHR
 #define TMA_ENGINE_USING_VK_FORMAT                                              VK_FORMAT_B8G8R8A8_SRGB
@@ -370,6 +374,39 @@ namespace TecmaEngine   {
 
     };
 
+    struct TecmaCameraControls  {
+        TecmaCameraControls();
+
+        const int &GetMoveForward() const;
+        const int &GetMoveLeft() const;
+        const int &GetMoveRight() const;
+        const int &GetMoveBackward() const;
+        const int &GetMoveUp() const;
+        const int &GetMoveDown() const;
+        const int &GetRotateUp() const;
+        const int &GetRotateLeft() const;
+        const int &GetRotateRight() const;
+        const int &GetRotateDown() const;
+        const int &GetRollLeft() const;
+        const int &GetRollRight() const;
+
+        private:
+
+            int MoveForward;
+            int MoveLeft;
+            int MoveRight;
+            int MoveBackward;
+            int MoveUp;
+            int MoveDown;
+            int RotateUp;
+            int RotateLeft;
+            int RotateRight;
+            int RotateDown;
+            int RollLeft;
+            int RollRight;
+
+    };
+
     struct TecmaVertex  {               // single vertex data uv, pos, normal etc.
         alignas(16) glm::vec3                                                   TecmaVertexPosition;
         alignas(16) glm::vec3                                                   TecmaVertexNormal;
@@ -476,6 +513,38 @@ namespace TecmaEngine   {
         const VkPhysicalDeviceMemoryProperties                                  &PhysicalDeviceMemoryProperties  
     );
 
+    float Convexity2D(
+        glm::vec2 V1,
+        glm::vec2 V2
+    );
+
+    bool IsPoint2DInTriangle2D(
+        glm::vec2 Suspect,
+        std::tuple<glm::vec2, glm::vec2, glm::vec2> Triangle
+    );
+
 };
+
+/*
+
+struct TmaInstanceCreateInfo;
+struct TmaSurfaceCreateInfo;
+struct TmaDeviceCreateInfo;
+struct TmaSwapchainCreateInfo;
+struct TmaPipelineCreateInfo;
+struct TmaRenderSystemCreateInfo;
+struct TmaBufferCreateInfo;
+struct TmaModelCreateInfo;
+
+struct TmaInstance;
+struct TmaSurface;
+struct TmaDevice;
+struct TmaSwapchain;
+struct TmaPipeline;
+struct TmaRenderSystem;
+struct TmaBuffer;
+struct TmaModel;
+
+*/
 
 #endif

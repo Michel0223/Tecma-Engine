@@ -10,7 +10,7 @@ namespace TecmaEngine   {
                 const char* WindowTitle
             );
 
-            GLFWwindow* GetWindow();
+            GLFWwindow* &GetWindow();
             const int &GetWidth() const;
             const int &GetHeight() const;
 

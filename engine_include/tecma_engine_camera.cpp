@@ -5,6 +5,7 @@ namespace TecmaEngine   {
         const VkDevice &Device,
         const VkPhysicalDevice &PhysicalDevice,
         const VkPhysicalDeviceMemoryProperties &PhysicalDeviceMemoryProperties,
+        GLFWwindow* &Window,
         const std::vector<uint32_t> &Indices,
         const glm::vec3 CameraPosition,
         const glm::vec3 CameraRotation,
@@ -32,10 +33,21 @@ namespace TecmaEngine   {
             CameraSettings.TecmaCameraFovY
         );
 
+        glfwSetKeyCallback(
+            Window,
+            ControlCamera
+        );
+
+        glfwSetWindowUserPointer(
+            Window,
+            this
+        );
+
     }
 
-    const TecmaCameraSettings &TecmaCamera::GetCameraSettings() const { return CameraSettings; }
+    TecmaCameraSettings &TecmaCamera::GetCameraSettings() { return CameraSettings; }
     const TecmaCameraUniformBuffer &TecmaCamera::GetCameraUniform() const { return CameraUniform; }
+    const TecmaCameraControls &TecmaCamera::GetCameraControls() const { return CameraControls; }
 
     void TecmaCamera::CleanCameraClass(
         const VkDevice &Device
@@ -63,28 +75,185 @@ namespace TecmaEngine   {
 
     }
 
-    void TecmaCamera::RotateLeft()   {
-        if(CameraSettings.TecmaCameraRotation.x + 0.1f > 360.0f)   
-            CameraSettings.TecmaCameraRotation.x = 0.0f;
-        else
-            CameraSettings.TecmaCameraRotation.x += 0.1f;
+    void TecmaCamera::ControlCamera(
+        GLFWwindow* Window, 
+        int Key, 
+        int Scancode, 
+        int Action, 
+        int Mods
+    )   {
+        TecmaCamera* Camera = static_cast<TecmaCamera*>(glfwGetWindowUserPointer(Window));
 
-        CameraUniform.UpdateCameraViewMatrix(
-            CameraSettings.TecmaCameraPosition,
-            CameraSettings.TecmaCameraRotation
+        if(Key == Camera->GetCameraControls().GetMoveForward()) {
+            Camera->GetCameraSettings().TecmaCameraPosition += 
+            glm::vec3{
+                TMA_ENGINE_CAMERA_MOVEMENT_UNIT * glm::cos(
+                    glm::radians(Camera->GetCameraSettings().TecmaCameraRotation.x)
+                ) * 
+                glm::cos(
+                    glm::radians(Camera->GetCameraSettings().TecmaCameraRotation.y)
+                ),
+
+                TMA_ENGINE_CAMERA_MOVEMENT_UNIT * glm::sin(
+                    glm::radians(Camera->GetCameraSettings().TecmaCameraRotation.x)
+                ),
+
+                TMA_ENGINE_CAMERA_MOVEMENT_UNIT * glm::sin( 
+                    glm::radians(Camera->GetCameraSettings().TecmaCameraRotation.y)
+                ) * 
+                glm::cos(
+                    glm::radians(Camera->GetCameraSettings().TecmaCameraRotation.x)
+                )
+
+            };
+
+            Camera->CameraUniform.UpdateCameraViewMatrix(
+                Camera->CameraSettings.TecmaCameraPosition,
+                Camera->CameraSettings.TecmaCameraRotation
+            );
+
+        }
+        if(Key == Camera->GetCameraControls().GetMoveBackward()) {
+            Camera->GetCameraSettings().TecmaCameraPosition -=  
+            glm::vec3{
+                TMA_ENGINE_CAMERA_MOVEMENT_UNIT * glm::cos(
+                    glm::radians(Camera->GetCameraSettings().TecmaCameraRotation.x)
+                ) * 
+                glm::cos(
+                    glm::radians(Camera->GetCameraSettings().TecmaCameraRotation.y)
+                ),
+                
+                TMA_ENGINE_CAMERA_MOVEMENT_UNIT * glm::sin(
+                    glm::radians(Camera->GetCameraSettings().TecmaCameraRotation.x)
+                ),
+                
+                TMA_ENGINE_CAMERA_MOVEMENT_UNIT * glm::sin(
+                    glm::radians(Camera->GetCameraSettings().TecmaCameraRotation.y)
+                ) * 
+                glm::cos(
+                    glm::radians(Camera->GetCameraSettings().TecmaCameraRotation.x)
+                )
+                
+            };
+
+            Camera->CameraUniform.UpdateCameraViewMatrix(
+                Camera->CameraSettings.TecmaCameraPosition,
+                Camera->CameraSettings.TecmaCameraRotation
+            );
+
+        }
+        if(Key == Camera->GetCameraControls().GetMoveLeft()) {
+            Camera->GetCameraSettings().TecmaCameraPosition -= glm::cross( 
+                glm::vec3{
+                    TMA_ENGINE_CAMERA_MOVEMENT_UNIT * glm::cos(
+                        glm::radians(Camera->GetCameraSettings().TecmaCameraRotation.x)
+                    ) * 
+                    glm::cos(
+                        glm::radians(Camera->GetCameraSettings().TecmaCameraRotation.y)
+                    ),
+
+                    TMA_ENGINE_CAMERA_MOVEMENT_UNIT * glm::sin(
+                        glm::radians(Camera->GetCameraSettings().TecmaCameraRotation.x)
+                    ),
+
+                    TMA_ENGINE_CAMERA_MOVEMENT_UNIT * glm::sin(
+                        glm::radians(Camera->GetCameraSettings().TecmaCameraRotation.y)
+                    ) * 
+                    glm::cos(
+                        glm::radians(Camera->GetCameraSettings().TecmaCameraRotation.x)
+                    )
+
+                },
+                TMA_ENGINE_WORLD_UP
+            );
+
+            Camera->CameraUniform.UpdateCameraViewMatrix(
+                Camera->CameraSettings.TecmaCameraPosition,
+                Camera->CameraSettings.TecmaCameraRotation
+            );
             
-        );
+        }
+        if(Key == Camera->GetCameraControls().GetMoveRight()) {
+            Camera->GetCameraSettings().TecmaCameraPosition += glm::cross( 
+                glm::vec3{
+                    TMA_ENGINE_CAMERA_MOVEMENT_UNIT * glm::cos(
+                        glm::radians(Camera->GetCameraSettings().TecmaCameraRotation.x)
+                    ) * 
+                    glm::cos(
+                        glm::radians(Camera->GetCameraSettings().TecmaCameraRotation.y)
+                    ),
 
-    }
+                    TMA_ENGINE_CAMERA_MOVEMENT_UNIT * glm::sin(
+                        glm::radians(Camera->GetCameraSettings().TecmaCameraRotation.x)
+                    ),
 
-    void TecmaCamera::MoveBack()    {
-        CameraSettings.TecmaCameraPosition -= 0.001f;
-        
-        CameraUniform.UpdateCameraViewMatrix(
-            CameraSettings.TecmaCameraPosition,
-            CameraSettings.TecmaCameraRotation
+                    TMA_ENGINE_CAMERA_MOVEMENT_UNIT * glm::sin(
+                        glm::radians(Camera->GetCameraSettings().TecmaCameraRotation.y)
+                    ) * 
+                    glm::cos(
+                        glm::radians(Camera->GetCameraSettings().TecmaCameraRotation.x)
+                    )
+
+                },
+                TMA_ENGINE_WORLD_UP
+            );
+
+            Camera->CameraUniform.UpdateCameraViewMatrix(
+                Camera->CameraSettings.TecmaCameraPosition,
+                Camera->CameraSettings.TecmaCameraRotation
+            );
+
+        }
+        if(Key == Camera->GetCameraControls().GetMoveDown())    {
+            Camera->CameraSettings.TecmaCameraPosition.y -= TMA_ENGINE_CAMERA_MOVEMENT_UNIT;
             
-        );
+            Camera->CameraUniform.UpdateCameraViewMatrix(
+                Camera->CameraSettings.TecmaCameraPosition,
+                Camera->CameraSettings.TecmaCameraRotation
+            );
+
+        }
+        if(Key == Camera->GetCameraControls().GetMoveUp())    {
+            Camera->CameraSettings.TecmaCameraPosition.y += TMA_ENGINE_CAMERA_MOVEMENT_UNIT;
+            
+            Camera->CameraUniform.UpdateCameraViewMatrix(
+                Camera->CameraSettings.TecmaCameraPosition,
+                Camera->CameraSettings.TecmaCameraRotation
+            );
+            
+        }
+        if(Key == Camera->GetCameraControls().GetRotateRight())  {
+            Camera->GetCameraSettings().TecmaCameraRotation.y += TMA_ENGINE_CAMERA_ROTATION_UNIT;
+
+            if(
+                Camera->GetCameraSettings().TecmaCameraRotation.y > 360.0f
+            )
+                Camera->GetCameraSettings().TecmaCameraRotation.y = 0.0f;
+
+            Camera->CameraUniform.UpdateCameraViewMatrix(
+                Camera->CameraSettings.TecmaCameraPosition,
+                Camera->CameraSettings.TecmaCameraRotation
+            );
+
+            std::cout << Camera->GetCameraSettings().TecmaCameraRotation.y << std::endl;
+
+        }
+        if(Key == Camera->GetCameraControls().GetRotateLeft())  {
+            Camera->GetCameraSettings().TecmaCameraRotation.y -= TMA_ENGINE_CAMERA_ROTATION_UNIT;
+
+            if(
+                Camera->GetCameraSettings().TecmaCameraRotation.y < 0.0f
+            )
+                Camera->GetCameraSettings().TecmaCameraRotation.y = 360.0f;
+
+            Camera->CameraUniform.UpdateCameraViewMatrix(
+                Camera->CameraSettings.TecmaCameraPosition,
+                Camera->CameraSettings.TecmaCameraRotation
+            );
+
+            std::cout << Camera->GetCameraSettings().TecmaCameraRotation.y << std::endl;
+
+        }
 
     }
 

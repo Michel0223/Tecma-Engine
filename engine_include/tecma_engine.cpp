@@ -48,7 +48,8 @@ namespace TecmaEngine   {
             Core->GetPhysicalDeviceInformations(),
             Core->GetGraphicsSettings(),
             Device->GetQueueFamilies().GetQueueFamilyIndices(),
-            MainPipelineShadersPath
+            MainPipelineShadersPath,
+            Window->GetWindow()
         
         );
 

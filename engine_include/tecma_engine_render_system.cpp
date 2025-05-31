@@ -11,7 +11,8 @@ namespace TecmaEngine   {
         const TecmaVkPhysicalDeviceInformations &PhysicalDeviceInformations,
         const TecmaGraphicsSettings &GraphicsSettings,
         const std::vector<uint32_t> &Indices,
-        const std::string &MainPipelineShadersPath
+        const std::string &MainPipelineShadersPath,
+        GLFWwindow* &Window
     )   {
         Swapchain = std::make_unique<TecmaSwapchain>(
             Device,
@@ -40,8 +41,9 @@ namespace TecmaEngine   {
             Device,
             PhysicalDevice,
             PhysicalDeviceInformations.PhysicalDeviceMemoryProperties,
+            Window,
             Indices,
-            {1,1,1},
+            {2,0.5,2},
             {0,0,0},
             90.0f,
             1000.0f,
@@ -53,7 +55,8 @@ namespace TecmaEngine   {
             Device,
             PhysicalDevice,
             PhysicalDeviceInformations.PhysicalDeviceMemoryProperties,
-            Indices
+            Indices,
+            "/home/michel0223/Pulpit/Tecma Engine/assets/models/obj/cottage_obj.obj"
         );
 
         AllocateCommandbuffers(
@@ -143,8 +146,6 @@ namespace TecmaEngine   {
         TecmaVkSwapchainSupport &SwapchainSupport,
         const std::vector<uint32_t> &Indices
     )   {
-        Player->MoveBack();
-
         if(FrameResult == VK_SUCCESS)   {
             FrameResult = Swapchain->AcquireNextSwaochainImage(
                 Device,

@@ -10,7 +10,8 @@ namespace TecmaEngine   {
                 const VkDevice &Device, 
                 const VkPhysicalDevice &PhysicalDevce, 
                 const VkPhysicalDeviceMemoryProperties &MemoryProperties, 
-                const std::vector<uint32_t> &UsedFamilyIndices
+                const std::vector<uint32_t> &UsedFamilyIndices,
+                const std::string &ModelPath
             );
 
             const std::vector<TecmaVertex> &GetVertices() const;
@@ -25,6 +26,14 @@ namespace TecmaEngine   {
             );
             void BindModelIndices(
                 const VkCommandBuffer &Commandbuffer
+            );
+
+            void LoadModel(
+                const VkDevice &Device, 
+                const VkPhysicalDevice &PhysicalDevce, 
+                const VkPhysicalDeviceMemoryProperties &MemoryProperties, 
+                const std::vector<uint32_t> &UsedFamilyIndices,
+                const std::string &ModelFilePath
             );
 
         private:
@@ -47,6 +56,11 @@ namespace TecmaEngine   {
                 const VkPhysicalDeviceMemoryProperties &MemoryProperties, 
                 const std::vector<uint32_t> &UsedFamilyIndices    
             );
+
+            void TriangulateShape(
+                std::vector<int> &Face,
+                const int &Count
+            ); 
 
     };
 
