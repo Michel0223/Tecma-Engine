@@ -59,6 +59,7 @@ namespace TecmaEngine   {
 
             void TriangulateShape(
                 std::vector<int> &Face,
+                std::vector<glm::vec3> &Verts,
                 const int &Count
             ); 
 

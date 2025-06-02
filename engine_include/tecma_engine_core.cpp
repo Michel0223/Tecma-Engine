@@ -270,7 +270,7 @@ namespace TecmaEngine   {
                 TMA_ENGINE_USING_VK_DEPTH_FORMAT,
                 GraphicsSettings.TecmaSample,
                 VK_ATTACHMENT_LOAD_OP_CLEAR,
-                VK_ATTACHMENT_STORE_OP_STORE,
+                VK_ATTACHMENT_STORE_OP_DONT_CARE,
                 VK_ATTACHMENT_LOAD_OP_DONT_CARE,
                 VK_ATTACHMENT_STORE_OP_DONT_CARE,
                 VK_IMAGE_LAYOUT_UNDEFINED,
@@ -280,15 +280,15 @@ namespace TecmaEngine   {
         };
 
         SwapchainSupport.RenderPassSubpassDependencies = {
-            // VkSubpassDependency{
-            //     VK_SUBPASS_EXTERNAL, 
-            //     0,
-            //     VK_PIPELINE_STAGE_COLOR_ATTACHMENT_OUTPUT_BIT | VK_PIPELINE_STAGE_EARLY_FRAGMENT_TESTS_BIT,
-            //     VK_PIPELINE_STAGE_COLOR_ATTACHMENT_OUTPUT_BIT | VK_PIPELINE_STAGE_EARLY_FRAGMENT_TESTS_BIT, 
-            //     0,
-            //     VK_ACCESS_COLOR_ATTACHMENT_WRITE_BIT | VK_ACCESS_DEPTH_STENCIL_ATTACHMENT_WRITE_BIT,
-            //     0
-            // },
+            VkSubpassDependency{
+                VK_SUBPASS_EXTERNAL, 
+                0,
+                VK_PIPELINE_STAGE_COLOR_ATTACHMENT_OUTPUT_BIT | VK_PIPELINE_STAGE_EARLY_FRAGMENT_TESTS_BIT,
+                VK_PIPELINE_STAGE_COLOR_ATTACHMENT_OUTPUT_BIT | VK_PIPELINE_STAGE_EARLY_FRAGMENT_TESTS_BIT, 
+                0,
+                VK_ACCESS_COLOR_ATTACHMENT_WRITE_BIT | VK_ACCESS_DEPTH_STENCIL_ATTACHMENT_WRITE_BIT,
+                0
+            },
             VkSubpassDependency{
                 0,
                 VK_SUBPASS_EXTERNAL,
@@ -379,19 +379,17 @@ namespace TecmaEngine   {
         TecmaBlendConstants[2] = 0.0f;
         TecmaBlendConstants[3] = 0.0f;
         
-        TecmaCompareOp = VK_COMPARE_OP_ALWAYS;
-        TecmaDepthTestEnable = VK_FALSE;
-        TecmaDepthWriteEnable = VK_FALSE;
+        TecmaCompareOp = VK_COMPARE_OP_LESS;
+        TecmaDepthTestEnable = VK_TRUE;
+        TecmaDepthWriteEnable = VK_TRUE;
 
         TecmaDepthBoundsTestEnable = VK_FALSE;
         TecmaStencilTestEnable = VK_FALSE;
 
-        /*
-        TecmaFront
-        TecmaBack
-        TecmaMinDepthBounds
-        TecmaMaxDepthBounds
-        */
+        // TecmaFront;
+        // TecmaBack;
+        // TecmaMinDepthBounds = 0.0f;
+        // TecmaMaxDepthBounds = 1.0f;
 
         TecmaTopology = VK_PRIMITIVE_TOPOLOGY_TRIANGLE_LIST;
         TecmaPrimitiveRestart = VK_FALSE;
@@ -405,14 +403,14 @@ namespace TecmaEngine   {
 
         TecmaDepthClampEnable = VK_FALSE;
         TecmaRasterizerDiscardEnable = VK_FALSE;
-        TecmaPolygonMode = VK_POLYGON_MODE_LINE;
+        TecmaPolygonMode = VK_POLYGON_MODE_FILL;
         TecmaCullMode = VK_CULL_MODE_NONE;
-        TecmaFrontFace =  VK_FRONT_FACE_COUNTER_CLOCKWISE;
+        TecmaFrontFace =  VK_FRONT_FACE_CLOCKWISE;
         TecmaDepthBiasEnable = VK_FALSE;
-        TecmaDepthBiasConstantFactor = 0.0f;
-        TecmaDepthBiasClamp = 0.0f;
+        TecmaDepthBiasConstantFactor = 0.0001f;
+        TecmaDepthBiasClamp = 1.0f;
         TecmaDepthBiasSlopeFactor = 0.0f;
-        TecmaLineWidth = 1.0f;
+        TecmaLineWidth = 2.0f;
 
         TecmaPatchControlPoints = 3;
 
@@ -604,6 +602,44 @@ namespace TecmaEngine   {
 
     }
 
+    void TecmaVkPipelineSupport::WriteImageToDescriptorSets(
+        const VkCommandBuffer &Commandbuffer,
+        const VkImage &Image,
+        const VkDevice &Device,
+        const VkImageView &ImageView,
+        const VkImageLayout &ImageLayout,
+        const VkSampler &Sampler
+    )  {
+        VkDescriptorImageInfo Info{};
+
+        Info.imageLayout = ImageLayout;
+        Info.sampler = Sampler,
+        Info.imageView = ImageView;
+
+        VkWriteDescriptorSet Write{};
+
+        Write.sType = VK_STRUCTURE_TYPE_WRITE_DESCRIPTOR_SET;
+        Write.dstBinding = 1;
+        Write.dstArrayElement = 0;
+        Write.descriptorType = VK_DESCRIPTOR_TYPE_COMBINED_IMAGE_SAMPLER;
+        Write.descriptorCount = 1;
+        Write.pImageInfo = &Info;
+
+        for(auto& DescriptorSet : DescriptorSets)   {
+            Write.dstSet = DescriptorSet;
+            
+            vkUpdateDescriptorSets(
+                Device,
+                1,
+                &Write,
+                0,
+                nullptr
+            );  
+
+        }
+
+    }
+
     void TecmaVkPipelineSupport::CreateDescriptorSetsPool(
         const VkDevice &Device
     ) {
@@ -649,10 +685,11 @@ namespace TecmaEngine   {
             VkDescriptorSetLayoutBinding{
                 1,
                 VK_DESCRIPTOR_TYPE_COMBINED_IMAGE_SAMPLER,
-                TMA_ENGINE_MAX_FRAMES_IN_FLIGHT,
-                VK_SHADER_STAGE_VERTEX_BIT,
+                1,
+                VK_SHADER_STAGE_FRAGMENT_BIT,
                 nullptr
             }
+            
         };
 
     }
@@ -779,10 +816,10 @@ namespace TecmaEngine   {
             };
         }
         else if(
-            GraphicsSettings.TecmaFront.has_value() &&
-            GraphicsSettings.TecmaBack.has_value() &&
-            !GraphicsSettings.TecmaMinDepthBounds.has_value() &&
-            !GraphicsSettings.TecmaMaxDepthBounds.has_value() &&
+            !GraphicsSettings.TecmaFront.has_value() &&
+            !GraphicsSettings.TecmaBack.has_value() &&
+            GraphicsSettings.TecmaMinDepthBounds.has_value() &&
+            GraphicsSettings.TecmaMaxDepthBounds.has_value() &&
             GraphicsSettings.TecmaDepthBoundsTestEnable == VK_TRUE &&
             GraphicsSettings.TecmaStencilTestEnable == VK_FALSE
         ) {
@@ -800,10 +837,10 @@ namespace TecmaEngine   {
             };
         }
         else if(
-            !GraphicsSettings.TecmaFront.has_value() &&
-            !GraphicsSettings.TecmaBack.has_value() &&
-            GraphicsSettings.TecmaMinDepthBounds.has_value() &&
-            GraphicsSettings.TecmaMaxDepthBounds.has_value() &&
+            GraphicsSettings.TecmaFront.has_value() &&
+            GraphicsSettings.TecmaBack.has_value() &&
+            !GraphicsSettings.TecmaMinDepthBounds.has_value() &&
+            !GraphicsSettings.TecmaMaxDepthBounds.has_value() &&
             GraphicsSettings.TecmaDepthBoundsTestEnable == VK_FALSE &&
             GraphicsSettings.TecmaStencilTestEnable == VK_TRUE
         ) {

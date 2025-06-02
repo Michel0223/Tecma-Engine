@@ -59,6 +59,16 @@ namespace TecmaEngine   {
             "/home/michel0223/Pulpit/Tecma Engine/assets/models/obj/cottage_obj.obj"
         );
 
+        Texture = new TecmaTexture();
+
+        Texture->CreateTexture(
+            Device,
+            PhysicalDevice,
+            GraphicsSettings,
+            PhysicalDeviceInformations.PhysicalDeviceMemoryProperties,
+            Indices
+        );
+
         AllocateCommandbuffers(
             Device,
             MainGraphicsCommandPool,
@@ -94,6 +104,10 @@ namespace TecmaEngine   {
         );
 
         Model->CleanModelClass(
+            Device
+        );
+
+        Texture->CleanTecmaTexture(
             Device
         );
 
@@ -147,6 +161,8 @@ namespace TecmaEngine   {
         const std::vector<uint32_t> &Indices
     )   {
         if(FrameResult == VK_SUCCESS)   {
+            Player->ControlCamera();
+
             FrameResult = Swapchain->AcquireNextSwaochainImage(
                 Device,
                 CurrentFrameIndex
@@ -253,7 +269,7 @@ namespace TecmaEngine   {
             VK_SUCCESS
         ) throw std::runtime_error("Failed to begin VkCommandBuffer");
 
-        ClearValues[0].color                            = {1.0f, 1.0f, 0.0f, 1.0f};
+        ClearValues[0].color                            = {0.01f, 0.01f, 0.01f, 1.0f};
         ClearValues[1].depthStencil                     = {1.0f, 0};
 
         RenderPassBeginInfo.sType                       = VK_STRUCTURE_TYPE_RENDER_PASS_BEGIN_INFO;
@@ -266,6 +282,25 @@ namespace TecmaEngine   {
         RenderPassBeginInfo.renderArea.extent.height    = SwapchainSupport.Capabilities.currentExtent.height;
         RenderPassBeginInfo.pClearValues                = ClearValues;
         RenderPassBeginInfo.clearValueCount             = sizeof(ClearValues) / sizeof(VkClearValue);
+
+        Texture->TextureBarrier(
+            Commandbuffers[CurrentFrameIndex],
+            Device,
+            VK_IMAGE_LAYOUT_UNDEFINED,
+            VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL
+        );
+
+        Texture->CopyBufferToImage(
+            Commandbuffers[CurrentFrameIndex],
+            VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL
+        );
+
+        Texture->TextureBarrier(
+            Commandbuffers[CurrentFrameIndex],
+            Device,
+            VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL,
+            VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL
+        );
 
         vkCmdBeginRenderPass(
             Commandbuffers[CurrentFrameIndex],
@@ -291,9 +326,20 @@ namespace TecmaEngine   {
                 &CurrentScissor
             );
 
+
+            MainPipeline->GetPipelineSupport().WriteImageToDescriptorSets(
+                Commandbuffers[CurrentFrameIndex],
+                Texture->GetVkImage(),
+                Device,
+                Texture->GetVkImageView(),
+                VK_IMAGE_LAYOUT_READ_ONLY_OPTIMAL,
+                Texture->GetVkSampler()
+            );
+
             MainPipeline->BindDescriptorSets(
                 Commandbuffers[CurrentFrameIndex]
             );
+
             Player->PushCameraUniformConstant(
                 Commandbuffers[CurrentFrameIndex],
                 MainPipeline->GetPipelineLayout()
@@ -304,14 +350,6 @@ namespace TecmaEngine   {
             Model->BindModelIndices(
                 Commandbuffers[CurrentFrameIndex]
             );
-
-            // vkCmdDraw(
-            //     Commandbuffers[CurrentFrameIndex], 
-            //     3, 
-            //     1, 
-            //     0, 
-            //     0
-            // );
 
             vkCmdDrawIndexed(
                 Commandbuffers[CurrentFrameIndex], 

@@ -33,15 +33,11 @@ namespace TecmaEngine   {
                 const VkPipelineLayout &PipelineLayout
             );
 
-            static void ControlCamera(
-                GLFWwindow* Window, 
-                int Key, 
-                int Scancode, 
-                int Action, 
-                int Mods
-            );
+            void ControlCamera();
 
         private:
+            GLFWwindow &CameraWindow;
+
             TecmaCameraSettings CameraSettings;
             TecmaCameraControls CameraControls;
             TecmaCameraUniformBuffer CameraUniform;

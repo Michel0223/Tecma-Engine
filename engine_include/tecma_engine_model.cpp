@@ -231,6 +231,12 @@ namespace TecmaEngine   {
         int PositionCount = 0;
         int UvCount = 0;
         int NormalCount = 0;
+        int FaceCount = 0;
+        int TecmaVertexIndex = 0;
+
+        std::vector<glm::vec3> PositionVertices;
+        std::vector<glm::vec2> UvVertices;
+        std::vector<glm::vec3> NormalVertices;
 
         while(
             fgets(Buffer, sizeof(Buffer), File)
@@ -244,28 +250,29 @@ namespace TecmaEngine   {
             ) {
                 Token = strtok(NULL, " ");
                 char* Refs[4]; 
-                int Count = 0;
+                int Counter = 0;
 
-                while (Token != NULL && Count < 64) {
-                    Refs[Count++] = strdup(Token); 
+                while (Token != NULL && Counter < 4) {
+                    Refs[Counter] = strdup(Token); 
                     Token = strtok(NULL, " ");
+                    Counter++;
                 }
 
                 float X = atof(Refs[0]);
                 float Y = atof(Refs[1]);
                 float Z = atof(Refs[2]);
 
-                Vertices.emplace_back(
-                    TecmaVertex{
-                        {X, Y, Z},
-                        {0.0f, 0.0f, 0.0f},
-                        {0.0f, 0.0f}
+                PositionVertices.emplace_back(
+                    glm::vec3{
+                        X,
+                        Y,
+                        Z
                     }
                 );
 
                 PositionCount++;
 
-                for(int i = 0; i < Count; i++)
+                for(int i = 0; i < Counter; i++)
                     free(Refs[i]);
 
             }
@@ -276,24 +283,27 @@ namespace TecmaEngine   {
             )  {
                 Token = strtok(NULL, " ");
                 char* Refs[2]; 
-                int Count = 0;
+                int Counter = 0;
 
-                while (Token != NULL && Count < 64) {
-                    Refs[Count++] = strdup(Token); 
+                while (Token != NULL && Counter < 2) {
+                    Refs[Counter] = strdup(Token); 
                     Token = strtok(NULL, " ");
+                    Counter++;
                 }
 
                 float X = atof(Refs[0]);
                 float Y = atof(Refs[1]);
 
-                Vertices[UvCount].TecmaVertexTextureUv = {
-                    X, 
-                    Y
-                };
+                UvVertices.emplace_back(
+                    glm::vec2{
+                        fmod(X, 1.0f), 
+                        fmod(1.0f - Y, 1.0f)
+                    }
+                );
 
                 UvCount++;
 
-                for(int i = 0; i < Count; i++)
+                for(int i = 0; i < Counter; i++)
                     free(Refs[i]);
 
             }
@@ -304,26 +314,29 @@ namespace TecmaEngine   {
             )  {
                 Token = strtok(NULL, " ");
                 char* Refs[3]; 
-                int Count = 0;
+                int Counter = 0;
 
-                while (Token != NULL && Count < 64) {
-                    Refs[Count++] = strdup(Token); 
+                while (Token != NULL && Counter < 3) {
+                    Refs[Counter] = strdup(Token); 
                     Token = strtok(NULL, " ");
+                    Counter++;
                 }
 
                 float X = atof(Refs[0]);
                 float Y = atof(Refs[1]);
                 float Z = atof(Refs[2]);
 
-                Vertices[NormalCount].TecmaVertexNormal = {
-                    X,
-                    Y,
-                    Z
-                };
+                NormalVertices.emplace_back(
+                    glm::vec3{
+                        X, 
+                        Y,
+                        Z
+                    }
+                );
 
                 NormalCount++;
 
-                for(int i = 0; i < Count; i++)
+                for(int i = 0; i < Counter; i++)
                     free(Refs[i]);
 
             }
@@ -334,51 +347,91 @@ namespace TecmaEngine   {
             ) { 
                 Token = strtok(NULL, " ");
                 char* Refs[64]; 
-                int Count = 0;
+                int Counter = 0;
                 int VIndex = 0;
                 int TIndex = 0;
                 int NIndex = 0;
 
                 std::vector<int> FaceIndices;
 
-                while (Token != NULL && Count < 64) {
-                    Refs[Count] = strdup(Token); 
+                while(Token != NULL && Counter < 64) {
+                    Refs[Counter] = strdup(Token); 
                     Token = strtok(NULL, " ");
                     
                     if(
-                        sscanf(Refs[Count], "%d/%d/%d", &VIndex, &TIndex, &NIndex) == 3
+                        sscanf(Refs[Counter], "%d/%d/%d", &VIndex, &TIndex, &NIndex) == 3
                     ) {
-                        FaceIndices.emplace_back(VIndex - 1);
+                        FaceIndices.emplace_back(TecmaVertexIndex);
+                        
+                        Vertices.resize(TecmaVertexIndex + 1);
+
+                        Vertices[TecmaVertexIndex].TecmaVertexPosition = PositionVertices[VIndex - 1];
+                        Vertices[TecmaVertexIndex].TecmaVertexNormal = NormalVertices[NIndex - 1];
+                        Vertices[TecmaVertexIndex].TecmaVertexTextureUv = UvVertices[TIndex - 1];
+                        
+                        TecmaVertexIndex++;
+
                     } 
                     else if(
-                        sscanf(Refs[Count], "%d//%d", &VIndex, &NIndex) == 2
+                        sscanf(Refs[Counter], "%d//%d", &VIndex, &NIndex) == 2
                     ) {
-                        FaceIndices.emplace_back(VIndex - 1);
+                        FaceIndices.emplace_back(TecmaVertexIndex);
+
+                        Vertices.resize(TecmaVertexIndex + 1);
+                        
+                        Vertices[TecmaVertexIndex].TecmaVertexPosition = PositionVertices[VIndex - 1];
+                        Vertices[TecmaVertexIndex].TecmaVertexNormal = NormalVertices[NIndex - 1];
+                        
+                        TecmaVertexIndex++;
+
                     } 
                     else if(
-                        sscanf(Refs[Count], "%d/%d", &VIndex, &TIndex) == 2
+                        sscanf(Refs[Counter], "%d/%d", &VIndex, &TIndex) == 2
                     ) {
-                        FaceIndices.emplace_back(VIndex - 1);
+                        FaceIndices.emplace_back(TecmaVertexIndex);
+
+                        Vertices.resize(TecmaVertexIndex + 1);
+                        
+                        Vertices[TecmaVertexIndex].TecmaVertexPosition = PositionVertices[VIndex - 1];
+                        Vertices[TecmaVertexIndex].TecmaVertexTextureUv = UvVertices[TIndex - 1];
+                        
+                        TecmaVertexIndex++;
+
                     }else if(
-                        sscanf(Refs[Count], "%d", &VIndex) == 1
+                        sscanf(Refs[Counter], "%d", &VIndex) == 1
                     ) {
-                        FaceIndices.emplace_back(VIndex - 1);
+                        FaceIndices.emplace_back(TecmaVertexIndex);
+
+                        Vertices.resize(TecmaVertexIndex + 1);
+                        
+                        Vertices[TecmaVertexIndex].TecmaVertexPosition = PositionVertices[VIndex - 1];
+                        
+                        TecmaVertexIndex++;
+
                     }
 
-                    Count++;
+                    Counter++;
 
                 }
 
                 if(FaceIndices.size() > 3)  {
                     TriangulateShape(
                         FaceIndices,
-                        Count
+                        PositionVertices,
+                        Counter
                     );
+
+                    for(auto Index : FaceIndices)
+                        Indices.emplace_back(Index);
+                    
+                    FaceCount++;
 
                 }
                 else if(FaceIndices.size() == 3)    {
-                    for(auto &Index : FaceIndices)
+                    for(auto Index : FaceIndices)
                         Indices.emplace_back(Index);
+
+                    FaceCount++;
 
                 }
                 else
@@ -389,8 +442,6 @@ namespace TecmaEngine   {
             Line++;
             
         }
-
-        std::cout << "Vertices: " << Vertices.size() << " Indices: " << Indices.size() << std::endl;
 
         VertexBuffer.CreateBuffer(
             Device,
@@ -416,17 +467,18 @@ namespace TecmaEngine   {
 
     void TecmaModel::TriangulateShape(
         std::vector<int> &Face,
+        std::vector<glm::vec3> &Verts,
         const int &Count
     )   {
         glm::vec3 FaceNormal = glm::normalize(
             glm::cross(
-                Vertices[Face[0]].TecmaVertexPosition - Vertices[Face[1]].TecmaVertexPosition,
-                Vertices[Face[1]].TecmaVertexPosition - Vertices[Face[2]].TecmaVertexPosition
+                Verts[Face[0]] - Verts[Face[1]],
+                Verts[Face[1]] - Verts[Face[2]]
             )
         );
 
         glm::vec3 FirstEdgeDirection = glm::normalize(
-            Vertices[Face[0]].TecmaVertexPosition - Vertices[Face[1]].TecmaVertexPosition
+            Verts[Face[0]] - Verts[Face[1]]
         );
 
         glm::vec3 PerpendicularInPlane = glm::cross(
@@ -436,7 +488,7 @@ namespace TecmaEngine   {
         std::vector<glm::vec2> PointsFrom3DTo2D;
 
         for(int i = 0; i < Face.size(); i++)    {
-            glm::vec3 Relative = Vertices[Face[i]].TecmaVertexPosition - Vertices[Face[0]].TecmaVertexPosition;
+            glm::vec3 Relative = Verts[Face[i]] - Verts[Face[0]];
             float X2D = glm::dot(
                 Relative,
                 FirstEdgeDirection

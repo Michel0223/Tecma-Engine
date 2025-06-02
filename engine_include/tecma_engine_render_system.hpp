@@ -5,6 +5,7 @@
 #include "tecma_engine_pipeline.hpp"
 #include "tecma_engine_camera.hpp"
 #include "tecma_engine_model.hpp"
+#include "tecma_engine_texture.hpp"
 
 namespace TecmaEngine   {
     class TecmaRenderSystem {
@@ -46,6 +47,7 @@ namespace TecmaEngine   {
 
             TecmaCamera* Player;
             TecmaModel* Model;
+            TecmaTexture* Texture;
 
             uint32_t CurrentFrameIndex = 0;
             VkResult FrameResult = VK_SUCCESS;

@@ -11,7 +11,7 @@ layout(push_constant) uniform TecmaCameraUniformBuffer {
     
 } camera_ubo;
 
-layout(location = 0) out vec3 fragColor;
+layout(location = 0) out vec2 fragUv;
 
 void main() {
     mat4 PVM = 
@@ -24,6 +24,6 @@ void main() {
         1.0
     );
 
-    fragColor = vec3(1.0, 0.0, 1.0);
+    fragUv = TecmaVertexTextureUv;
 
 }

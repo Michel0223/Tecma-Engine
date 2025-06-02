@@ -37,7 +37,7 @@ namespace TecmaEngine   {
         if (!File) {
             throw std::runtime_error("Failed to open file");
         }
-    
+        
         fseek(File, 0, SEEK_END);
         long FileSize = ftell(File);
         rewind(File);

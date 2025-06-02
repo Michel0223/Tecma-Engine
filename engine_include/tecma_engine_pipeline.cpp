@@ -49,6 +49,7 @@ namespace TecmaEngine   {
     const VkPipelineCache &TecmaPipeline::GetPipelineCache() const { return PipelineCache; }
     const VkPipelineLayout &TecmaPipeline::GetPipelineLayout() const { return PipelineLayout; }
     const VkPipeline &TecmaPipeline::GetPipeline() const { return Pipeline; }
+    TecmaVkPipelineSupport &TecmaPipeline::GetPipelineSupport() { return PipelineSupport; }
 
     void TecmaPipeline::BindPipeline(
         const VkCommandBuffer &Commandbuffer

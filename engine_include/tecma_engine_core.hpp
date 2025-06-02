@@ -86,9 +86,27 @@ namespace TecmaEngine   {
 #define TMA_ENGINE_VIDEO_DECODE_QUEUE_FAMILIES                                  VK_QUEUE_TRANSFER_BIT | VK_QUEUE_SPARSE_BINDING_BIT | VK_QUEUE_VIDEO_DECODE_BIT_KHR
 #define TMA_ENGINE_VIDEO_ENCODE_QUEUE_FAMILIES                                  VK_QUEUE_TRANSFER_BIT | VK_QUEUE_SPARSE_BINDING_BIT | VK_QUEUE_VIDEO_ENCODE_BIT_KHR
 
-#define TMA_ENGINE_GLSL_VERT_SPV_EXT ".vert.spv"
-#define TMA_ENGINE_GLSL_FRAG_SPV_EXT ".frag.spv"
-#define TMA_ENGINE_GLSL_COMP_SPV_EXT ".comp.spv"
+#define TMA_ENGINE_GLSL_VERT_SPV_EXT                                            ".vert.spv"
+#define TMA_ENGINE_GLSL_FRAG_SPV_EXT                                            ".frag.spv"
+#define TMA_ENGINE_GLSL_COMP_SPV_EXT                                            ".comp.spv"
+
+// JPG yapping and shit 
+
+#define TMA_ENGINE_JPG_START                                                    0xFFD8
+#define TMA_ENGINE_JPG_METADATA_START                                           0xFFE0
+#define TMA_ENGINE_JPG_METADATA_END                                             0xFFEF
+#define TMA_ENGINE_JPG_QUANTIZATION_TABLE                                       0xFFDB
+#define TMA_ENGINE_JPG_MAIN_IMAGE_INFO                                          0xFFC0
+#define TMA_ENGINE_JPG_PROGGRESIVE_DCT                                          0xFFC2
+#define TMA_ENGINE_JPG_HUFFMAN_TABLE                                            0xFFC4
+#define TMA_ENGINE_JPG_RESTART_INTERVAL                                         0xFFDD
+#define TMA_ENGINE_JPG_START_MARKER                                             0xFFD0
+#define TMA_ENGINE_JPG_END_MARKER                                               0xFFD7
+#define TMA_ENGINE_JPG_IMAGE_DATA_START                                         0xFFDA
+#define TMA_ENGINE_JPG_IMAGE_COMMENT                                            0xFFFE
+#define TMA_ENGINE_JPG_END                                                      0xFFD9
+
+// Queues indices
 
 #define TMA_ENGINE_GRAPHICS_QUEUE_BASE_RENDER_INDEX 0
 
@@ -256,15 +274,24 @@ namespace TecmaEngine   {
             const VkPipelineVertexInputStateCreateInfo                          &GetPipelineVertexInputState() const;
             const VkPipelineViewportStateCreateInfo                             &GetPipelineViewportState() const;
 
-            void CleanVkPipelineSupportStruct(
-                const VkDevice &Device
-            );
+            void                                                                CleanVkPipelineSupportStruct(
+                                                                                    const VkDevice &Device
+                                                                                );
 
-            void AddPushConstantsRange( 
-                uint32_t                                                        Offset,
-                uint32_t                                                        Size,
-                VkShaderStageFlags                                              Stages
-            );  
+            void                                                                AddPushConstantsRange( 
+                                                                                    uint32_t Offset,
+                                                                                    uint32_t Size,
+                                                                                    VkShaderStageFlags Stages
+                                                                                );  
+
+            void                                                                WriteImageToDescriptorSets(
+                                                                                    const VkCommandBuffer &Commandbuffer,
+                                                                                    const VkImage &Image,
+                                                                                    const VkDevice &Device,
+                                                                                    const VkImageView &ImageView,
+                                                                                    const VkImageLayout &ImageLayout,
+                                                                                    const VkSampler &Sampler
+                                                                                );
 
         private:    
             const VkPhysicalDeviceProperties                                    &DeviceProperties;

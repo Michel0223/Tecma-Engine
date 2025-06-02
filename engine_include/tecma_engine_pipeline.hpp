@@ -18,6 +18,7 @@ namespace TecmaEngine   {
             const VkPipelineCache &GetPipelineCache() const;
             const VkPipelineLayout &GetPipelineLayout() const;
             const VkPipeline &GetPipeline() const;
+            TecmaVkPipelineSupport &GetPipelineSupport();
 
             void CleanTecmaPipeline(
                 const VkDevice &Device
